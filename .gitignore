@@ -1,0 +1,23 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# Next.js build output
+/.next/
+/out/
+/build
+
+# TypeScript & caches
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & OS files
+.env*
+.DS_Store
+Thumbs.db
+
+# Local migration reference backups
+/bkp/
+/index.html
