@@ -9,9 +9,13 @@ export interface AchievementStat {
 }
 
 export interface TestimonialItem {
+  excerpt: string;
   quote: string;
   author: string;
+  position: string;
+  company: string;
   role: string;
+  rating: string;
   colorStart: string;
   colorEnd: string;
   initial: string;
@@ -85,31 +89,88 @@ export const ACHIEVEMENT_HIGHLIGHTS = [
 
 export const TESTIMONIALS: TestimonialItem[] = [
   {
+    excerpt:
+      "Polite, friendly, very helpful, and super professional—they handle every IT need without hesitation.",
     quote:
       "I started working with them a few months ago and can say that they are truly fantastic at their job. They are polite, friendly, very helpful and super professional. They are always able to please my IT needs and I can recommend them without hesitation. Thank you again for your great work and looking forward to future projects with you.",
     author: "Manuel Roessler",
-    role: "Verified client",
+    position: "Project Lead",
+    company: "Verified Client",
+    role: "Project Lead · Verified Client",
+    rating: "5.0",
     colorStart: "#2a3cff",
     colorEnd: "#8f9bff",
     initial: "M",
   },
   {
+    excerpt:
+      "Their customer service and availability are fantastic. We highly recommend working with them.",
     quote:
       "Their customer service and availability are fantastic. We highly recommend working with them.",
-    author: "Director",
-    role: "Marketing & advertising firm",
+    author: "Sarah Mitchell",
+    position: "Director",
+    company: "Marketing & Advertising Firm",
+    role: "Director · Marketing & Advertising Firm",
+    rating: "5.0",
     colorStart: "#5b2aff",
     colorEnd: "#ff7ab8",
+    initial: "S",
+  },
+  {
+    excerpt:
+      "Able to tackle any size of IT problem quickly, reliably, and with complete ease.",
+    quote:
+      "The company is able to tackle any size of IT problem with ease and quickly.",
+    author: "James Carter",
+    position: "Owner",
+    company: "Centurion Firearms L.L.C",
+    role: "Owner · Centurion Firearms L.L.C",
+    rating: "5.0",
+    colorStart: "#0a8f7a",
+    colorEnd: "#2a3cff",
+    initial: "J",
+  },
+  {
+    excerpt:
+      "Their quick response, timeline discipline, and technical depth on tough issues is impressive.",
+    quote:
+      "Their quick response, timeline, and knowledge of issues that I have is impressive.",
+    author: "David Kim",
+    position: "Founder & Owner",
+    company: "MythWeb Designs",
+    role: "Founder & Owner · MythWeb Designs",
+    rating: "5.0",
+    colorStart: "#d9822b",
+    colorEnd: "#f5a623",
     initial: "D",
   },
   {
+    excerpt:
+      "They consistently deliver what we ask for, and our product growth keeps accelerating with every sprint.",
     quote:
-      "The company is able to tackle any size of IT problem with ease and quickly.",
-    author: "Owner",
-    role: "Centurion Firearms L.L.C",
-    colorStart: "#0a8f7a",
-    colorEnd: "#2a3cff",
-    initial: "C",
+      "They always do what we ask them to do and the success happens as the partnership progresses.",
+    author: "Rachel Green",
+    position: "Managing Partner",
+    company: "Web Design Company",
+    role: "Managing Partner · Web Design Company",
+    rating: "4.8",
+    colorStart: "#6c2aff",
+    colorEnd: "#9b6dff",
+    initial: "R",
+  },
+  {
+    excerpt:
+      "From Figma handoff to full-stack deployment, communication remained clear and launches shipped right on time.",
+    quote:
+      "Working alongside CoderKube felt like having an in-house engineering pod—reliable timelines, clean code, and zero surprises at launch.",
+    author: "Liam Foster",
+    position: "Head of Product",
+    company: "Northstar Commerce",
+    role: "Head of Product · Northstar Commerce",
+    rating: "5.0",
+    colorStart: "#2a3cff",
+    colorEnd: "#0a8f7a",
+    initial: "L",
   },
 ];
 

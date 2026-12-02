@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HERO_EXPERTISE, HERO_SLIDES, PROOF_PLATFORMS } from "@/data/hero";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { FunnyMascot } from "@/components/ui/FunnyMascot";
+import { Interactive3DCube } from "@/components/ui/Interactive3DCube";
 import { HeroCardVisual } from "@/components/sections/HeroCardVisual";
 import {
   gsap,
@@ -23,6 +25,7 @@ function smoothstep(t: number): number {
 export function HeroSection() {
   const [slideIndex, setSlideIndex] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [cubeSpinSignal, setCubeSpinSignal] = useState(0);
 
   const heroRef = useRef<HTMLElement>(null);
   const introLeftRef = useRef<HTMLDivElement>(null);
@@ -469,21 +472,38 @@ export function HeroSection() {
               </MagneticButton>
             </div>
 
-            <div className="hero-fade-in mt-10 flex flex-wrap gap-x-7 gap-y-3 text-[13px] text-[var(--mute)]">
-              {PROOF_PLATFORMS.map((platform) => (
-                <div key={platform.name}>
-                  <b className="font-display block text-[17px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
-                    {platform.name}
-                  </b>
-                  <span
-                    aria-hidden="true"
-                    className="text-[12px] tracking-[2px] text-[#f5a623]"
-                  >
-                    {platform.rating}
-                  </span>{" "}
-                  {platform.label}
+            <div className="hero-fade-in mt-9 flex flex-wrap items-center justify-between gap-6">
+              <div className="flex flex-wrap gap-x-7 gap-y-3 text-[13px] text-[var(--mute)]">
+                {PROOF_PLATFORMS.map((platform) => (
+                  <div key={platform.name}>
+                    <b className="font-display block text-[17px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+                      {platform.name}
+                    </b>
+                    <span
+                      aria-hidden="true"
+                      className="text-[12px] tracking-[2px] text-[#f5a623]"
+                    >
+                      {platform.rating}
+                    </span>{" "}
+                    {platform.label}
+                  </div>
+                ))}
+              </div>
+
+              {/* Interactive Funny Mascot & Draggable 3D CoderKube Cube */}
+              <div className="theme-surface inline-flex items-center gap-3 rounded-[24px] border border-[var(--line)] bg-[var(--card)]/90 px-4 py-2 shadow-[0_18px_42px_-24px_rgba(13,16,48,0.18)]">
+                <FunnyMascot cubeSpinSignal={cubeSpinSignal} />
+                <div className="h-12 w-px bg-[var(--line)]" aria-hidden="true" />
+                <div className="flex flex-col items-center">
+                  <Interactive3DCube
+                    size={64}
+                    onFastSpin={() => setCubeSpinSignal((n) => n + 1)}
+                  />
+                  <span className="-mt-1 text-[10.5px] font-medium tracking-wide text-[var(--mute)]">
+                    Drag 3D Kube
+                  </span>
                 </div>
-              ))}
+              </div>
             </div>
           </div>
 
