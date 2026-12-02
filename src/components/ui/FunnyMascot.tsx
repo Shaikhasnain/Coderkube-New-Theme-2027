@@ -214,11 +214,10 @@ export function FunnyMascot({ cubeSpinSignal = 0 }: FunnyMascotProps) {
       {/* Floating Speech Bubble */}
       <span
         aria-live="polite"
-        className={`pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)] shadow-[0_10px_24px_-8px_rgba(13,16,48,0.22)] transition-[opacity,transform] duration-250 ${
-          speech
-            ? "translate-y-0 scale-100 opacity-100"
-            : "translate-y-1 scale-95 opacity-0"
-        }`}
+        className={`pointer-events-none absolute -top-8 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)] shadow-[0_10px_24px_-8px_rgba(13,16,48,0.22)] transition-[opacity,transform] duration-250 ${speech
+          ? "translate-y-0 scale-100 opacity-100"
+          : "translate-y-1 scale-95 opacity-0"
+          }`}
       >
         {speech ?? "Hi!"}
       </span>

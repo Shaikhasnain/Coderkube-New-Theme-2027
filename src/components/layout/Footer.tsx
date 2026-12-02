@@ -11,6 +11,7 @@ import {
 } from "@/data/site";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { OPEN_COOKIE_SETTINGS_EVENT } from "@/components/ui/CookieConsent";
 
 export function Footer() {
   const [email, setEmail] = useState("");
@@ -184,6 +185,14 @@ export function Footer() {
                 {idx < FOOTER_LEGAL_LINKS.length - 1 ? " · " : ""}
               </span>
             ))}
+            {" · "}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS_EVENT))}
+              className="cursor-pointer border-0 bg-transparent p-0 [font:inherit] text-inherit hover:text-[var(--brand)]"
+            >
+              Cookie settings
+            </button>
           </span>
         </div>
 

@@ -390,6 +390,18 @@
   backface-visibility: visible;
 }
 
+/* Native <dialog> modal scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(10, 12, 30, 0.56);
+  backdrop-filter: blur(6px);
+}
+
 /* Services panel ambient glow */
 .services-panel-bg {
   transition: --sg 0.8s ease;

@@ -533,16 +533,14 @@ export function HeroSection() {
                     type="button"
                     onClick={() => handleSelectExpertise(idx)}
                     aria-current={isActive ? "step" : undefined}
-                    className={`expertise-row group font-display flex w-fit cursor-pointer items-baseline gap-3 border-0 bg-transparent p-0 text-left text-[clamp(22px,2vw,28px)] font-semibold leading-[1.35] tracking-[-0.025em] transition-all duration-500 ${
-                      isActive
-                        ? "translate-x-1.5 text-[var(--ink)]"
-                        : "text-[var(--mute)] opacity-50 hover:translate-x-1 hover:text-[var(--ink)] hover:opacity-85"
-                    }`}
+                    className={`expertise-row group font-display flex w-fit cursor-pointer items-baseline gap-3 border-0 bg-transparent p-0 text-left text-[clamp(22px,2vw,28px)] font-semibold leading-[1.35] tracking-[-0.025em] transition-all duration-500 ${isActive
+                      ? "translate-x-1.5 text-[var(--ink)]"
+                      : "text-[var(--mute)] opacity-50 hover:translate-x-1 hover:text-[var(--ink)] hover:opacity-85"
+                      }`}
                   >
                     <span
-                      className={`text-xs font-semibold tabular-nums transition-colors duration-500 ${
-                        isActive ? "text-[var(--ac)]" : "text-[var(--mute)]"
-                      }`}
+                      className={`text-xs font-semibold tabular-nums transition-colors duration-500 ${isActive ? "text-[var(--ac)]" : "text-[var(--mute)]"
+                        }`}
                     >
                       {item.index}
                     </span>
@@ -573,9 +571,8 @@ export function HeroSection() {
                     onClick={handleCardClick}
                     aria-hidden={!isFront}
                     style={{ backgroundColor: item.solidColor }}
-                    className={`group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[30px] border border-white/25 p-7 text-white antialiased shadow-[0_36px_80px_-20px_rgba(10,16,60,0.48)] max-[860px]:p-5 ${
-                      isFront ? "cursor-pointer" : ""
-                    }`}
+                    className={`group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[30px] border border-white/25 p-7 text-white antialiased shadow-[0_36px_80px_-20px_rgba(10,16,60,0.48)] max-[860px]:p-5 ${isFront ? "cursor-pointer" : ""
+                      }`}
                   >
                     {/* Outlined card-name display watermark */}
                     <span

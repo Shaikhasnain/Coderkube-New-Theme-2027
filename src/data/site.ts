@@ -68,3 +68,31 @@ export const FOOTER_LEGAL_LINKS: FooterLink[] = [
   { label: "Privacy policy", href: "#contact" },
 ];
 
+export interface LiveChatChannel {
+  id: "whatsapp" | "teams" | "linkedin";
+  label: string;
+  href: string;
+  accent: string;
+}
+
+export const LIVE_CHAT_CHANNELS: LiveChatChannel[] = [
+  {
+    id: "whatsapp",
+    label: "WhatsApp",
+    href: "https://wa.me/919999999999?text=Hi%20CoderKube%2C%20I%27d%20like%20to%20discuss%20a%20project.",
+    accent: "#25D366",
+  },
+  {
+    id: "teams",
+    label: "Microsoft Teams",
+    href: "https://teams.microsoft.com/l/chat/0/0?users=hello@coderkube.com",
+    accent: "#5B5FC7",
+  },
+  {
+    id: "linkedin",
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/company/coderkube-technologies/",
+    accent: "#0A66C2",
+  },
+];
+
