@@ -5,6 +5,7 @@ import {
   ACHIEVEMENT_HIGHLIGHTS,
   ACHIEVEMENT_STATEMENT,
   ACHIEVEMENT_STATS,
+  type AchievementStat,
 } from "@/data/testimonials";
 import { SectionTag } from "@/components/ui/SectionTag";
 import { gsap, prefersReducedMotion, supportsHover, useGSAP } from "@/lib/gsap";
@@ -68,7 +69,17 @@ const CARD_THEMES: CardTheme[] = [
   },
 ];
 
-export function AchievementsSection() {
+interface AchievementsSectionProps {
+  stats?: AchievementStat[];
+  showIntro?: boolean;
+  className?: string;
+}
+
+export function AchievementsSection({
+  stats = ACHIEVEMENT_STATS,
+  showIntro = true,
+  className = "",
+}: AchievementsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const numberRefs = useRef<(HTMLElement | null)[]>([]);
@@ -210,8 +221,8 @@ export function AchievementsSection() {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         numberRefs.current.forEach((el, idx) => {
-          if (!el) return;
-          const target = ACHIEVEMENT_STATS[idx].target;
+          if (!el || !stats[idx]) return;
+          const target = stats[idx].target;
           const counter = { value: 0 };
 
           gsap.to(counter, {
@@ -237,8 +248,8 @@ export function AchievementsSection() {
         );
         gsap.set(cards, { clearProps: "transform,opacity,zIndex" });
         numberRefs.current.forEach((el, idx) => {
-          if (!el) return;
-          el.textContent = String(ACHIEVEMENT_STATS[idx].target);
+          if (!el || !stats[idx]) return;
+          el.textContent = String(stats[idx].target);
         });
       });
     },
@@ -261,45 +272,54 @@ export function AchievementsSection() {
   }, [animateDeck]);
 
   return (
-    <section ref={sectionRef} className="py-[120px] max-[860px]:py-20">
+    <section
+      ref={sectionRef}
+      className={`section-pad ${className}`}
+    >
       <div className="wrap">
-        <div className="grid grid-cols-[200px_1fr] gap-10 max-[860px]:grid-cols-1 max-[860px]:gap-5">
-          <div>
-            <SectionTag label="Our achievements" />
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink)]">
-              <span aria-hidden="true" className="text-[11px] text-[#f5a623]">
-                ★
-              </span>
-              <span>Clutch Award · 2019</span>
-            </div>
-          </div>
-
-          <div>
-            <p className="font-display m-0 text-[clamp(28px,3.6vw,48px)] font-semibold leading-[1.15] tracking-[-0.025em]">
-              {ACHIEVEMENT_STATEMENT}
-            </p>
-
-            <div className="mt-7 flex flex-wrap gap-2.5">
-              {ACHIEVEMENT_HIGHLIGHTS.map((item) => (
-                <span
-                  key={item}
-                  className="rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-1.5 text-[13px] font-medium text-[var(--mute)]"
-                >
-                  {item}
+        {showIntro && (
+          <div className="editorial-row">
+            <div>
+              <SectionTag label="Our achievements" />
+              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink)]">
+                <span aria-hidden="true" className="text-[11px] text-[#f5a623]">
+                  ★
                 </span>
-              ))}
+                <span>Clutch Award · 2019</span>
+              </div>
+            </div>
+
+            <div>
+              <p className="type-statement m-0">
+                {ACHIEVEMENT_STATEMENT}
+              </p>
+
+              <div className="mt-7 flex flex-wrap gap-2.5">
+                {ACHIEVEMENT_HIGHLIGHTS.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-1.5 text-[13px] font-medium text-[var(--mute)]"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Interactive Fanned Card Deck matching the video interaction & CoderKube tokens */}
         <div
           onMouseLeave={() => {
             if (supportsHover()) animateDeck(null);
           }}
-          className="mt-20 flex items-center justify-center py-8 max-[900px]:mt-12 max-[900px]:grid max-[900px]:grid-cols-2 max-[900px]:gap-4 max-[900px]:py-0 max-[540px]:grid-cols-1"
+          className={`${
+            showIntro
+              ? "mt-20 py-8 max-[900px]:mt-12"
+              : "mt-0 py-4"
+          } flex items-center justify-center max-[900px]:grid max-[900px]:grid-cols-2 max-[900px]:gap-4 max-[900px]:py-0 max-[540px]:grid-cols-1`}
         >
-          {ACHIEVEMENT_STATS.map((stat, idx) => {
+          {stats.map((stat, idx) => {
             const theme = CARD_THEMES[idx % CARD_THEMES.length];
             const isHighlighted = activeIndex === idx;
 

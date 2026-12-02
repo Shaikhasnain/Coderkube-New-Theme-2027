@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { PlusIcon } from "@animateicons/react/lucide";
 import { SERVICES } from "@/data/services";
 import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -78,13 +79,16 @@ export function ServicesSection() {
       id="services"
       ref={sectionRef}
       style={{ "--sg": activeService.accent } as React.CSSProperties}
-      className="services-panel-bg relative mx-5 overflow-hidden rounded-[40px] bg-[var(--pan)] py-[110px] text-[#eceeff] max-[860px]:mx-2 max-[860px]:rounded-[28px] max-[860px]:py-20"
+      className="services-panel-bg section-panel-dark"
     >
       <div className="wrap relative">
-        <div className="mb-14 flex flex-wrap items-end justify-between gap-6 max-[860px]:mb-10">
+        <div
+          style={{ marginBottom: "var(--section-header-mb)" }}
+          className="flex flex-wrap items-end justify-between gap-6"
+        >
           <div>
             <SectionTag label="Our services" className="mt-0 text-[#9aa0c8]" />
-            <AnimatedHeading className="font-display m-0 mt-4 text-[clamp(36px,5vw,70px)] font-extrabold leading-[0.98] tracking-[-0.04em]">
+            <AnimatedHeading className="type-section-title m-0 mt-4">
               Our services
               <br />
               for your success
@@ -152,9 +156,9 @@ export function ServicesSection() {
 
                   <span
                     aria-hidden="true"
-                    className="text-sm text-[#7a80ad] max-[960px]:ml-auto"
+                    className="inline-flex text-[#7a80ad] max-[960px]:ml-auto"
                   >
-                    +
+                    <PlusIcon size={16} className="inline-flex" />
                   </span>
                 </button>
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { ArrowUpRightIcon } from "@animateicons/react/lucide";
 import { WORK_PROJECTS } from "@/data/work";
 import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -70,10 +71,13 @@ export function WorkSection() {
     <section
       id="work"
       ref={sectionRef}
-      className="pb-[140px] pt-[120px] max-[860px]:py-20"
+      className="section-pad"
     >
       <div className="wrap">
-        <div className="mb-[60px] flex flex-wrap items-end justify-between gap-[30px]">
+        <div
+          style={{ marginBottom: "var(--section-header-mb)" }}
+          className="flex flex-wrap items-end justify-between gap-8"
+        >
           <div>
             <SectionTag label="Our work" className="mb-[18px] mt-0" />
             <AnimatedHeading className="font-display m-0 text-[clamp(40px,6vw,84px)] font-extrabold leading-[0.98] tracking-[-0.04em]">
@@ -139,9 +143,9 @@ export function WorkSection() {
 
               <span
                 aria-hidden="true"
-                className="grid h-[52px] w-[52px] place-items-center rounded-full border border-[var(--line)] text-xl transition-[background-color,color,transform,border-color] duration-300 group-hover:rotate-45 group-hover:border-[#2a3cff] group-hover:bg-[#2a3cff] group-hover:text-white group-focus-visible:rotate-45 group-focus-visible:border-[#2a3cff] group-focus-visible:bg-[#2a3cff] group-focus-visible:text-white max-[860px]:col-start-2 max-[860px]:row-start-1 max-[860px]:h-[46px] max-[860px]:w-[46px]"
+                className="grid h-[52px] w-[52px] place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-[0_12px_26px_-12px_rgba(13,16,48,0.18)] transition-[background-color,color,transform,border-color,box-shadow] duration-300 group-hover:rotate-12 group-hover:border-[#2a3cff] group-hover:bg-[#2a3cff] group-hover:text-white group-hover:shadow-[0_18px_36px_-10px_rgba(42,60,255,0.42)] group-focus-visible:rotate-12 group-focus-visible:border-[#2a3cff] group-focus-visible:bg-[#2a3cff] group-focus-visible:text-white max-[860px]:col-start-2 max-[860px]:row-start-1 max-[860px]:h-[46px] max-[860px]:w-[46px]"
               >
-                ↗
+                <ArrowUpRightIcon size={20} className="inline-flex" />
               </span>
             </Link>
           ))}
@@ -203,8 +207,28 @@ export function WorkSection() {
           })}
         </div>
 
-        <div className="mt-[30px] flex justify-center">
-          <MagneticButton href="#contact">More projects</MagneticButton>
+        {/* Centered Spotlight Prompt Above "More projects" CTA matching reference */}
+        <div className="mx-auto mt-20 flex max-w-[640px] flex-col items-center text-center max-[860px]:mt-14">
+          <h3
+            style={{
+              backgroundImage:
+                "linear-gradient(100deg, var(--ink) 0%, var(--brand) 58%, #9aa4ff 100%)",
+            }}
+            className="font-display m-0 bg-clip-text text-[clamp(36px,4.5vw,58px)] font-extrabold leading-[1.02] tracking-[-0.04em] text-transparent"
+          >
+            Explore more of our
+            <br />
+            projects
+          </h3>
+
+          <p className="m-0 mb-8 mt-4 max-w-[360px] text-[15px] leading-[1.55] text-[var(--mute)]">
+            See all recent builds in detail on our dedicated case-study
+            showcase.
+          </p>
+
+          <MagneticButton href="#contact" size="lg">
+            More projects
+          </MagneticButton>
         </div>
       </div>
     </section>

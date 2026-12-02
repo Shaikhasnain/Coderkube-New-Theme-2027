@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { NAV_LINKS } from "@/data/site";
+import { useNavigationLoader } from "@/components/providers/NavigationLoaderProvider";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const { navigateWithLoader } = useNavigationLoader();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -27,7 +31,11 @@ export function Navbar() {
           className="relative flex h-[72px] items-center justify-between"
         >
           <Link
-            href="#top"
+            href="/"
+            onClick={(e) => {
+              setMenuOpen(false);
+              navigateWithLoader("/", "Home", e);
+            }}
             className="font-display flex items-center gap-2.5 text-[20px] font-extrabold tracking-[-0.02em]"
           >
             <LogoMark />
@@ -42,21 +50,37 @@ export function Navbar() {
                 : "max-[860px]:hidden"
             } flex items-center gap-[30px] text-[15px] text-[var(--mute)]`}
           >
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="nav-link transition-colors hover:text-[var(--ink)]"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActiveRoute =
+                link.href !== "/" &&
+                !link.href.startsWith("/#") &&
+                pathname === link.href;
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onClick={(e) => {
+                    setMenuOpen(false);
+                    navigateWithLoader(link.href, link.label, e);
+                  }}
+                  aria-current={isActiveRoute ? "page" : undefined}
+                  className={`nav-link transition-colors hover:text-[var(--ink)] ${
+                    isActiveRoute ? "font-medium text-[var(--ink)]" : ""
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-2.5">
             <ThemeToggle />
-            <MagneticButton href="#contact" className="max-[480px]:hidden">
+            <MagneticButton
+              href="#contact"
+              size="sm"
+              className="max-[480px]:hidden"
+            >
               Get a quote
             </MagneticButton>
             <button

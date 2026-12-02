@@ -1,6 +1,14 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CheckIcon,
+  LayersIcon,
+  PauseIcon,
+  PlayIcon,
+} from "@animateicons/react/lucide";
 import { TESTIMONIALS, type TestimonialItem } from "@/data/testimonials";
 import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
 import { SectionTag } from "@/components/ui/SectionTag";
@@ -159,7 +167,7 @@ export function TestimonialsSection({
     <section
       ref={sectionRef}
       aria-label="Client testimonials"
-      className="pb-[120px] pt-0 max-[860px]:pb-20"
+      className="pb-[var(--section-py)] pt-0"
     >
       <div className="wrap">
         <div
@@ -171,7 +179,7 @@ export function TestimonialsSection({
               setIsSectionPaused(false);
             }
           }}
-          className={`testimonial-stage grid grid-cols-[0.9fr_1.15fr] items-center gap-14 max-[960px]:grid-cols-1 max-[960px]:gap-10 ${
+          className={`testimonial-stage split-stage items-center ${
             isAutoPaused ? "is-paused" : ""
           }`}
         >
@@ -179,7 +187,7 @@ export function TestimonialsSection({
           <div className="flex flex-col justify-between">
             <div>
               <SectionTag label="What our clients say" className="mt-0" />
-              <AnimatedHeading className="font-display m-0 mt-4 text-[clamp(34px,4.3vw,58px)] font-extrabold leading-[1.02] tracking-[-0.04em]">
+              <AnimatedHeading className="type-section-title m-0 mt-4">
                 Verified words from our partners
               </AnimatedHeading>
 
@@ -236,28 +244,29 @@ export function TestimonialsSection({
                   type="button"
                   onClick={() => selectIndex(activeIndex - 1, -1)}
                   aria-label="Previous testimonial"
-                  className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white"
+                  className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-[0_12px_26px_-10px_rgba(13,16,48,0.18)] transition-[transform,background-color,color,border-color,box-shadow] duration-250 hover:-translate-y-0.5 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white hover:shadow-[0_16px_32px_-8px_rgba(42,60,255,0.4)]"
                 >
-                  ↑
+                  <ArrowUpIcon size={16} aria-hidden="true" className="inline-flex" />
                 </button>
                 <button
                   type="button"
                   onClick={() => selectIndex(activeIndex + 1, 1)}
                   aria-label="Next testimonial"
-                  className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white"
+                  className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-[0_12px_26px_-10px_rgba(13,16,48,0.18)] transition-[transform,background-color,color,border-color,box-shadow] duration-250 hover:-translate-y-0.5 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white hover:shadow-[0_16px_32px_-8px_rgba(42,60,255,0.4)]"
                 >
-                  ↓
+                  <ArrowDownIcon size={16} aria-hidden="true" className="inline-flex" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setIsPinnedExpanded((prev) => !prev)}
-                  className={`hidden h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs font-medium transition-colors min-[961px]:inline-flex ${
+                  className={`hidden h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs font-medium shadow-[0_12px_26px_-10px_rgba(13,16,48,0.16)] transition-[transform,background-color,color,border-color,box-shadow] duration-250 hover:-translate-y-0.5 min-[961px]:inline-flex ${
                     isPinnedExpanded
                       ? "border-[var(--brand)] bg-[var(--soft)] text-[var(--ink)]"
                       : "border-[var(--line)] bg-[var(--card)] text-[var(--mute)] hover:border-[var(--brand)] hover:text-[var(--ink)]"
                   }`}
                 >
+                  <LayersIcon size={14} aria-hidden="true" className="inline-flex" />
                   <span>{isPinnedExpanded ? "Collapse stack" : "Fan out stack"}</span>
                 </button>
 
@@ -269,9 +278,13 @@ export function TestimonialsSection({
                       ? "Play testimonial rotation"
                       : "Pause testimonial rotation"
                   }
-                  className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[10px] text-[var(--mute)] transition-colors hover:border-[var(--brand)] hover:text-[var(--ink)]"
+                  className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--mute)] shadow-[0_12px_26px_-10px_rgba(13,16,48,0.16)] transition-[transform,border-color,color,box-shadow] duration-250 hover:-translate-y-0.5 hover:border-[var(--brand)] hover:text-[var(--ink)]"
                 >
-                  {isUserPaused ? "▶" : "❚❚"}
+                  {isUserPaused ? (
+                    <PlayIcon size={14} aria-hidden="true" className="inline-flex" />
+                  ) : (
+                    <PauseIcon size={14} aria-hidden="true" className="inline-flex" />
+                  )}
                 </button>
 
                 <span className="ml-1 text-xs font-medium tabular-nums text-[var(--mute)]">
@@ -407,9 +420,9 @@ export function TestimonialsSection({
                               {item.initial}
                               <span
                                 style={{ backgroundColor: item.colorStart }}
-                                className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full border-2 border-[var(--card)] text-[8px] font-bold leading-none text-white"
+                                className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full border-2 border-[var(--card)] text-white"
                               >
-                                ✓
+                                <CheckIcon size={9} aria-hidden="true" className="inline-flex" />
                               </span>
                             </span>
 

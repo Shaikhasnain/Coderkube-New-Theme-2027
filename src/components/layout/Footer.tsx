@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { ArrowUpRightIcon } from "@animateicons/react/lucide";
 import {
   FOOTER_LEGAL_LINKS,
   FOOTER_PRODUCT_LINKS,
@@ -86,7 +87,7 @@ export function Footer() {
         <div className="grid grid-cols-[1.4fr_1fr_1fr_1fr_1fr] gap-10 max-[1100px]:grid-cols-2 max-[640px]:grid-cols-1">
           <div>
             <Link
-              href="#top"
+              href="/"
               className="font-display flex items-center gap-2.5 text-[20px] font-extrabold tracking-[-0.02em]"
             >
               <LogoMark />
@@ -115,15 +116,17 @@ export function Footer() {
             </p>
             <Link
               href={OFFICE_ADDRESS.directionsHref}
-              className="mb-[9px] block text-[15px] text-[var(--mute)] hover:text-[var(--brand)]"
+              className="mb-[9px] inline-flex items-center gap-1 text-[15px] text-[var(--mute)] hover:text-[var(--brand)]"
             >
-              Get directions ↗
+              <span>Get directions</span>
+              <ArrowUpRightIcon size={14} aria-hidden="true" className="inline-flex" />
             </Link>
             <Link
               href={OFFICE_ADDRESS.australiaHref}
-              className="mb-[9px] block text-[15px] text-[var(--mute)] hover:text-[var(--brand)]"
+              className="mb-[9px] flex w-fit items-center gap-1 text-[15px] text-[var(--mute)] hover:text-[var(--brand)]"
             >
-              CoderKube in Australia ↗
+              <span>CoderKube in Australia</span>
+              <ArrowUpRightIcon size={14} aria-hidden="true" className="inline-flex" />
             </Link>
           </div>
 

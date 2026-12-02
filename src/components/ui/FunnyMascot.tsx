@@ -12,6 +12,7 @@ const QUIPS: { mood: MascotMood; text: string }[] = [
   { mood: "happy", text: "Need a site? 🚀" },
 ];
 
+
 interface FunnyMascotProps {
   cubeSpinSignal?: number;
 }

@@ -1,19 +1,40 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { HOW_WE_WORK_STEPS } from "@/data/process";
+import { useRef, useState, type ReactNode } from "react";
+import { HOW_WE_WORK_STEPS, type WorkflowStep } from "@/data/process";
 import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
+import { MagneticButton } from "@/components/ui/MagneticButton";
 import { SectionTag } from "@/components/ui/SectionTag";
 import { ScrollTrigger, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { scrollToPosition } from "@/lib/smoothScroll";
 
-export function HowWeWorkSection() {
+interface HowWeWorkSectionProps {
+  id?: string;
+  eyebrow?: string;
+  headline?: ReactNode;
+  lead?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  steps?: WorkflowStep[];
+  className?: string;
+}
+
+export function HowWeWorkSection({
+  id = "how-we-work",
+  eyebrow = "How we work",
+  headline,
+  lead,
+  ctaLabel,
+  ctaHref = "#contact",
+  steps = HOW_WE_WORK_STEPS,
+  className = "",
+}: HowWeWorkSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const activeStep = HOW_WE_WORK_STEPS[activeIndex] ?? HOW_WE_WORK_STEPS[0];
+  const activeStep = steps[activeIndex] ?? steps[0];
 
   useGSAP(
     () => {
@@ -73,63 +94,79 @@ export function HowWeWorkSection() {
 
   return (
     <section
-      id="how-we-work"
+      id={id}
       ref={sectionRef}
-      aria-label="How we work"
-      className="border-t border-[var(--line)] py-[120px] max-[860px]:py-20"
+      aria-label={eyebrow}
+      className={`section-divider section-pad ${className}`}
     >
       <div className="wrap">
-        <div className="grid grid-cols-[0.88fr_1.12fr] items-start gap-16 max-[980px]:grid-cols-1 max-[980px]:gap-10">
-          {/* Left Sticky Header + Sequential Vertical-Rolling Counter (01 -> 05) */}
-          <div className="sticky top-[116px] self-start max-[980px]:static">
+        <div className="split-stage items-start">
+          {/* Left Sticky Header + Sequential Vertical-Rolling Counter */}
+          <div className="sticky top-[112px] self-start max-[980px]:static">
             <SectionTag
-              label="How we work"
+              label={eyebrow}
               className="mt-0 text-xs font-semibold uppercase tracking-[0.12em]"
             />
 
-            <AnimatedHeading className="font-display m-0 mt-5 text-[clamp(36px,4.5vw,64px)] font-extrabold leading-[1.02] tracking-[-0.04em]">
-              From brief
-              <br />
-              to live site,
-              <br />
-              in five clear steps.
+            <AnimatedHeading className="type-section-title m-0 mt-5">
+              {headline ?? (
+                <>
+                  From brief
+                  <br />
+                  to live site,
+                  <br />
+                  in five clear steps.
+                </>
+              )}
             </AnimatedHeading>
 
-            {/* Exact 1em-per-step vertical rolling counter (01 through 05) */}
-            <div
-              aria-live="polite"
-              aria-label={`Step ${activeStep.index} of 0${HOW_WE_WORK_STEPS.length}: ${activeStep.eyebrow}`}
-              style={{ color: activeStep.accent }}
-              className="font-display mt-10 flex select-none items-start text-[clamp(96px,11vw,160px)] font-extrabold leading-none tracking-[-0.06em] tabular-nums transition-colors duration-300 max-[980px]:mt-7"
-            >
-              <span className="inline-block h-[1em] leading-none">
-                0
-              </span>
-              <span className="relative inline-block h-[1em] min-w-[0.68em] overflow-hidden leading-none">
-                <span
-                  style={{
-                    transform: `translate3d(0, -${activeIndex}em, 0)`,
-                  }}
-                  className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-                >
-                  {HOW_WE_WORK_STEPS.map((step, idx) => (
-                    <span
-                      key={step.id}
-                      className={`flex h-[1em] items-center leading-none transition-opacity duration-300 ${
-                        idx === activeIndex ? "opacity-100" : "opacity-30"
-                      }`}
-                    >
-                      {idx + 1}
-                    </span>
-                  ))}
+            {lead && (
+              <p className="m-0 mt-5 max-w-[400px] text-[15.5px] leading-[1.6] text-[var(--mute)]">
+                {lead}
+              </p>
+            )}
+
+            {ctaLabel && (
+              <div className="mt-6">
+                <MagneticButton href={ctaHref}>{ctaLabel}</MagneticButton>
+              </div>
+            )}
+
+            {/* Exact 1em-per-step vertical rolling counter (01 through 0N) */}
+            {activeStep && (
+              <div
+                aria-live="polite"
+                aria-label={`Step ${activeStep.index} of ${String(steps.length).padStart(2, "0")}: ${activeStep.eyebrow}`}
+                style={{ color: activeStep.accent }}
+                className="font-display mt-9 flex select-none items-start text-[clamp(88px,10vw,148px)] font-extrabold leading-none tracking-[-0.06em] tabular-nums transition-colors duration-300 max-[980px]:mt-7"
+              >
+                <span className="inline-block h-[1em] leading-none">0</span>
+                <span className="relative inline-block h-[1em] min-w-[0.68em] overflow-hidden leading-none">
+                  <span
+                    style={{
+                      transform: `translate3d(0, -${activeIndex}em, 0)`,
+                    }}
+                    className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                  >
+                    {steps.map((step, idx) => (
+                      <span
+                        key={step.id}
+                        className={`flex h-[1em] items-center leading-none transition-opacity duration-300 ${
+                          idx === activeIndex ? "opacity-100" : "opacity-30"
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                    ))}
+                  </span>
                 </span>
-              </span>
-            </div>
+              </div>
+            )}
           </div>
 
-          {/* Right Scrolling Stack of 5 Sequential Step Cards */}
+          {/* Right Scrolling Stack of Sequential Step Cards */}
           <div ref={listRef} className="flex flex-col gap-5">
-            {HOW_WE_WORK_STEPS.map((step, idx) => {
+            {steps.map((step, idx) => {
               const isActive = idx === activeIndex;
 
               return (

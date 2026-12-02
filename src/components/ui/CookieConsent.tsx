@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { XIcon } from "@animateicons/react/lucide";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 
 const COOKIE_KEY = "ck-cookie-consent";
@@ -115,7 +116,7 @@ export function CookieConsent() {
             <button
               type="button"
               onClick={() => dismissWithChoice("all")}
-              className="cursor-pointer whitespace-nowrap rounded-full border-0 bg-[var(--ink)] px-4 py-2 text-[12.5px] font-semibold text-[var(--bg)] transition-colors hover:bg-[var(--brand)] hover:text-white"
+              className="cursor-pointer whitespace-nowrap rounded-full border-0 bg-[var(--ink)] px-4 py-2 text-[12.5px] font-semibold text-[var(--bg)] shadow-[0_14px_28px_-8px_rgba(13,16,48,0.34)] transition-[background-color,color,box-shadow,transform] duration-250 hover:-translate-y-0.5 hover:bg-[var(--brand)] hover:text-white hover:shadow-[0_18px_36px_-8px_rgba(42,60,255,0.42)]"
             >
               Accept all
             </button>
@@ -148,9 +149,9 @@ export function CookieConsent() {
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close cookie preferences"
-            className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-transparent text-sm text-[var(--mute)] transition-colors hover:border-[var(--brand)] hover:text-[var(--ink)]"
+            className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-transparent text-[var(--mute)] shadow-[0_8px_18px_-6px_rgba(13,16,48,0.14)] transition-colors hover:border-[var(--brand)] hover:text-[var(--ink)]"
           >
-            ✕
+            <XIcon size={16} aria-hidden="true" className="inline-flex" />
           </button>
         </div>
 

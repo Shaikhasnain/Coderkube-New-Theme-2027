@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { LiveChatWidget } from "@/components/ui/LiveChatWidget";
 import { CookieConsent } from "@/components/ui/CookieConsent";
+import { NavigationLoaderProvider } from "@/components/providers/NavigationLoaderProvider";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -65,9 +66,11 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        {children}
-        <LiveChatWidget />
-        <CookieConsent />
+        <NavigationLoaderProvider>
+          {children}
+          <LiveChatWidget />
+          <CookieConsent />
+        </NavigationLoaderProvider>
       </body>
     </html>
   );

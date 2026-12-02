@@ -1,6 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useIconHover } from "@animateicons/react";
+import { MoonIcon, SunIcon } from "@animateicons/react/lucide";
 
 const STORAGE_KEY = "ck-theme";
 const THEME_EVENT = "ck-theme-change";
@@ -57,6 +59,7 @@ function subscribeTheme(onStoreChange: () => void): () => void {
 }
 
 export function ThemeToggle() {
+  const { ref: iconRef, triggerProps } = useIconHover();
   const isDark = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -93,6 +96,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={handleToggle}
+      {...triggerProps}
       aria-label={
         mounted
           ? isDark
@@ -101,9 +105,13 @@ export function ThemeToggle() {
           : "Switch between light and dark mode"
       }
       aria-pressed={mounted ? isDark : undefined}
-      className="theme-surface grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-transparent text-lg leading-none transition-transform duration-300 hover:rotate-[25deg] hover:bg-[var(--soft)]"
+      className="theme-surface grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-[0_10px_24px_-8px_rgba(13,16,48,0.16)] transition-[transform,background-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:bg-[var(--soft)] hover:shadow-[0_14px_28px_-8px_rgba(13,16,48,0.22)]"
     >
-      <span aria-hidden="true">{mounted ? (isDark ? "☀" : "☾") : "☾"}</span>
+      {mounted && isDark ? (
+        <SunIcon ref={iconRef} size={18} aria-hidden="true" className="inline-flex" />
+      ) : (
+        <MoonIcon ref={iconRef} size={18} aria-hidden="true" className="inline-flex" />
+      )}
     </button>
   );
 }

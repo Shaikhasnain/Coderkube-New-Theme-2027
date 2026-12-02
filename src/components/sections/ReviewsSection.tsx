@@ -4,7 +4,7 @@ import { SectionTag } from "@/components/ui/SectionTag";
 
 export function ReviewsSection() {
   return (
-    <section id="reviews" className="py-[120px] max-[860px]:py-20">
+    <section id="reviews" className="section-pad">
       <div className="wrap">
         <div className="grid grid-cols-[340px_1fr] gap-10 max-[860px]:grid-cols-1">
           <div className="sticky top-[110px] self-start max-[860px]:static">

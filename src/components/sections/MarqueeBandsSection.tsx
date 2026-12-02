@@ -138,14 +138,14 @@ export function MarqueeBandsSection() {
     <section
       ref={sectionRef}
       aria-label="Our technology ecosystem"
-      className="border-y border-[var(--line)] py-[110px] max-[860px]:py-20"
+      className="section-pad border-y border-[var(--line)]"
     >
       <div className="wrap">
         <div className="grid grid-cols-[0.88fr_1.25fr] items-center gap-12 max-[1060px]:grid-cols-1 max-[1060px]:gap-14">
           {/* Left Editorial Summary & Interactive Tech Readout */}
           <div>
             <SectionTag label="Tech ecosystem" className="mt-0" />
-            <h2 className="font-display m-0 mt-4 text-[clamp(34px,4.5vw,64px)] font-extrabold leading-[1.02] tracking-[-0.04em]">
+            <h2 className="type-section-title m-0 mt-4">
               Reliable partners in your digital journey
             </h2>
             <p className="m-0 mt-5 max-w-[460px] text-[17px] leading-relaxed text-[var(--mute)]">

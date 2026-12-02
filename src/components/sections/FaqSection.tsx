@@ -9,11 +9,14 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="pb-[120px] pt-0 max-[860px]:pb-20">
+    <section id="faq" className="pb-[var(--section-py)] pt-0">
       <div className="wrap">
-        <div className="mb-10 grid grid-cols-[200px_1fr] gap-10 max-[860px]:grid-cols-1 max-[860px]:gap-3.5">
+        <div
+          style={{ marginBottom: "var(--section-header-mb)" }}
+          className="editorial-row"
+        >
           <SectionTag label="Good to know" />
-          <AnimatedHeading className="font-display m-0 text-left text-[clamp(36px,5vw,72px)] font-extrabold leading-none tracking-[-0.04em]">
+          <AnimatedHeading className="type-section-title m-0 text-left">
             Questions, answered.
           </AnimatedHeading>
         </div>

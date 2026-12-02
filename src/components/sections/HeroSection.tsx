@@ -411,9 +411,10 @@ export function HeroSection() {
   };
 
   return (
-    <section
-      ref={heroRef}
-      aria-label="Hero expertise showcase"
+    <div className="hero-pin-root">
+      <section
+        ref={heroRef}
+        aria-label="Hero expertise showcase"
       style={
         {
           "--ac": activeExpertise.accent,
@@ -630,6 +631,7 @@ export function HeroSection() {
           </div>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

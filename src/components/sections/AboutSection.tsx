@@ -56,14 +56,14 @@ export function AboutSection() {
   );
 
   return (
-    <section id="about" ref={sectionRef} className="wrap border-t border-[var(--line)]">
-      <div className="grid grid-cols-[200px_1fr] gap-10 pt-[120px] max-[860px]:grid-cols-1 max-[860px]:gap-4 max-[860px]:pt-20">
+    <section id="about" ref={sectionRef} className="wrap section-divider">
+      <div className="editorial-row pt-[var(--section-py)]">
         <SectionTag label="Who we are" />
 
         <div>
           <p
             ref={statementRef}
-            className="font-display m-0 mb-9 text-[clamp(28px,3.9vw,52px)] font-semibold leading-[1.14] tracking-[-0.025em]"
+            className="type-statement m-0 mb-9"
           >
             {WORDS.map((word, idx) => (
               <span key={`${word}-${idx}`}>
@@ -72,7 +72,7 @@ export function AboutSection() {
               </span>
             ))}
           </p>
-          <MagneticButton href="#services">About CoderKube</MagneticButton>
+          <MagneticButton href="/about-us">About CoderKube</MagneticButton>
         </div>
       </div>
 
