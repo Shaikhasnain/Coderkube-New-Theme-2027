@@ -21,7 +21,7 @@
 
 :root {
   color-scheme: light dark;
-  --bg: #f4f5fb;
+  --bg: #ffffff;
   --ink: #0d1030;
   --mute: #5b6080;
   --brand: #2a3cff;
@@ -305,9 +305,25 @@
   animation-play-state: paused;
 }
 
+.testimonial-progress-fill {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .testimonial-progress-fill.is-running {
+    animation: fill-bar 8s linear forwards;
+  }
+
+  .testimonial-stage.is-paused .testimonial-progress-fill.is-running {
+    animation-play-state: paused;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-progress-bar.is-active i,
-  .service-tab.is-active::after {
+  .service-tab.is-active::after,
+  .testimonial-progress-fill.is-active {
     animation: none;
     transform: scaleX(1);
   }

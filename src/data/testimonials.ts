@@ -1,7 +1,11 @@
 export interface AchievementStat {
+  index: string;
+  tag: string;
   target: number;
   suffix: string;
   label: string;
+  detail: string;
+  accent: string;
 }
 
 export interface TestimonialItem {
@@ -35,10 +39,48 @@ export const ACHIEVEMENT_STATEMENT =
   "We are proud to be featured on one of the top B2B portals in IT development, renowned for our strong client reputation. In 2019, we received the Top Developer Award from Clutch, reflecting our commitment to excellence and client success.";
 
 export const ACHIEVEMENT_STATS: AchievementStat[] = [
-  { target: 4000, suffix: "+", label: "Projects done" },
-  { target: 50, suffix: "K+", label: "Cups of coffee" },
-  { target: 2500, suffix: "+", label: "Satisfied clients" },
-  { target: 75, suffix: "+", label: "Working strength" },
+  {
+    index: "01",
+    tag: "Delivery",
+    target: 4000,
+    suffix: "+",
+    label: "Projects done",
+    detail: "Web, mobile & e-commerce launches",
+    accent: "#2a3cff",
+  },
+  {
+    index: "02",
+    tag: "Fuel",
+    target: 50,
+    suffix: "K+",
+    label: "Cups of coffee",
+    detail: "Powering late-night sprints since 2015",
+    accent: "#d96b27",
+  },
+  {
+    index: "03",
+    tag: "Trust",
+    target: 2500,
+    suffix: "+",
+    label: "Satisfied clients",
+    detail: "Long-term partners across 25+ countries",
+    accent: "#0a8f7a",
+  },
+  {
+    index: "04",
+    tag: "Team",
+    target: 75,
+    suffix: "+",
+    label: "Working strength",
+    detail: "Designers, engineers & QA specialists",
+    accent: "#6c2aff",
+  },
+];
+
+export const ACHIEVEMENT_HIGHLIGHTS = [
+  "Clutch Top Developer 2019",
+  "4.9 ★ Verified Rating",
+  "Trusted Since 2015",
 ];
 
 export const TESTIMONIALS: TestimonialItem[] = [
