@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useIconHover } from "@animateicons/react";
 import {
   ClockIcon,
@@ -8,6 +8,7 @@ import {
   EyeIcon,
   LayersIcon,
   LifeBuoyIcon,
+  RotateCwIcon,
   ShieldCheckIcon,
   SparklesIcon,
   TargetIcon,
@@ -28,6 +29,10 @@ import {
 } from "@/data/about";
 import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import {
+  MatterPhysicsStage,
+  type PhysicsItem,
+} from "@/components/ui/MatterPhysicsStage";
 import { EditorialRow, SectionHeader } from "@/components/ui/SectionPrimitives";
 import { SectionTag } from "@/components/ui/SectionTag";
 import { AchievementsSection } from "@/components/sections/AchievementsSection";
@@ -36,6 +41,58 @@ import { gsap, useGSAP } from "@/lib/gsap";
 
 const LEAD_WORDS = ABOUT_HERO.lead.split(" ");
 const APPROACH_WORDS = ABOUT_SECOND_STORY.statement.split(" ");
+
+const CAPABILITY_NOTES: Record<string, string> = {
+  "Web design": "Human-centered UI systems, wireframes, and interactive prototypes.",
+  "Web development": "Custom WordPress, PHP/Laravel, React, and Next.js engineering.",
+  "Android app development": "Native & cross-platform Android builds tuned for scale.",
+  "iPhone app development": "Fluid iOS applications crafted to Apple HIG standards.",
+  "Cloud services": "Resilient hosting, CI/CD pipelines, and scalable infrastructure.",
+  "Digital marketing": "Conversion-oriented campaigns supporting product launches.",
+  SEO: "Technical SEO, schema structure, and Core Web Vitals optimization.",
+  "Quality assurance": "Automated & manual cross-device testing before every ship.",
+  "Support & maintenance": "Proactive security updates, backups, and uptime care.",
+};
+
+const ABOUT_DNA_ITEMS: PhysicsItem[] = [
+  ...ABOUT_HERO.capabilities.map((cap, idx) => ({
+    id: `cap-${idx}`,
+    label: cap,
+    description: CAPABILITY_NOTES[cap] ?? "Core CoderKube capability.",
+    accent:
+      idx % 3 === 0 ? "#2a3cff" : idx % 3 === 1 ? "#0a8f7a" : "#6c2aff",
+    shape: "pill" as const,
+    tone: (idx % 4 === 1
+      ? "soft"
+      : idx % 4 === 2
+        ? "dark"
+        : "card") as PhysicsItem["tone"],
+  })),
+  {
+    id: "dna-founded",
+    label: "Est. 2015",
+    sublabel: "Surat, IN",
+    description: "Over 10 years building digital products for global clients.",
+    shape: "card",
+    tone: "brand",
+  },
+  {
+    id: "dna-clutch",
+    label: "Clutch ★",
+    sublabel: "2019 Award",
+    description: "Recognized among top B2B IT developers on Clutch.",
+    shape: "circle",
+    tone: "dark",
+  },
+  {
+    id: "dna-team",
+    label: "75+",
+    sublabel: "Specialists",
+    description: "Designers, full-stack engineers, mobile devs & QA.",
+    shape: "circle",
+    tone: "soft",
+  },
+];
 
 function PillarGridCell({ pillar }: { pillar: WhyChoosePillar }) {
   const { ref: iconRef, triggerProps } = useIconHover();
@@ -106,6 +163,10 @@ function PillarGridCell({ pillar }: { pillar: WhyChoosePillar }) {
 }
 
 export function AboutPageContent() {
+  const [selectedDna, setSelectedDna] = useState<PhysicsItem>(ABOUT_DNA_ITEMS[0]);
+  const [dnaZeroG, setDnaZeroG] = useState(false);
+  const [dnaBurst, setDnaBurst] = useState(0);
+
   const pageRef = useRef<HTMLDivElement>(null);
   const leadParagraphRef = useRef<HTMLParagraphElement>(null);
   const approachParagraphRef = useRef<HTMLParagraphElement>(null);
@@ -232,15 +293,57 @@ export function AboutPageContent() {
             ))}
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-2">
-            {ABOUT_HERO.capabilities.map((cap) => (
-              <span
-                key={cap}
-                className="rounded-full border border-[var(--line)] bg-[var(--card)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--mute)]"
-              >
-                {cap}
-              </span>
-            ))}
+          {/* Interactive Matter.js Studio DNA & Capabilities Arena */}
+          <div className="mt-10 max-w-[960px]">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-display text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink)]">
+                  {selectedDna.label}
+                </span>
+                <span aria-hidden="true" className="text-[var(--line)]">
+                  ·
+                </span>
+                <span className="text-sm text-[var(--mute)]">
+                  {selectedDna.description}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={dnaZeroG}
+                  onClick={() => setDnaZeroG((prev) => !prev)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors duration-200 ${
+                    dnaZeroG
+                      ? "border-[var(--brand)] bg-[var(--brand)] text-white"
+                      : "border-[var(--line)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--brand)]"
+                  }`}
+                >
+                  <SparklesIcon size={13} aria-hidden="true" className="inline-flex" />
+                  <span>{dnaZeroG ? "Float: On" : "Float"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDnaBurst((n) => n + 1)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors duration-200 hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                >
+                  <RotateCwIcon size={13} aria-hidden="true" className="inline-flex" />
+                  <span>Shake</span>
+                </button>
+              </div>
+            </div>
+
+            <MatterPhysicsStage
+              items={ABOUT_DNA_ITEMS}
+              selectedId={selectedDna.id}
+              onSelectItem={setSelectedDna}
+              zeroGravity={dnaZeroG}
+              burstSignal={dnaBurst}
+              variant="light"
+              heightClassName="h-[340px] max-[640px]:h-[320px]"
+              hint="Drag · Toss · Click any capability"
+              watermark="STUDIO DNA"
+            />
           </div>
         </EditorialRow>
       </section>

@@ -21,26 +21,26 @@ function LiveChatChannelButton({ channel }: { channel: LiveChatChannel }) {
       title={channel.label}
       style={{ "--chat-c": channel.accent } as React.CSSProperties}
       {...triggerProps}
-      className="theme-surface group relative grid h-10 w-10 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-[0_14px_30px_-10px_rgba(13,16,48,0.28)] transition-[transform,border-color,color,background-color,box-shadow] duration-250 hover:-translate-y-0.5 hover:border-[var(--chat-c)] hover:bg-[var(--chat-c)] hover:text-white hover:shadow-[0_18px_36px_-10px_rgba(13,16,48,0.34)]"
+      className="theme-surface group relative grid h-9 w-9 place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-[0_12px_26px_-10px_rgba(13,16,48,0.28)] transition-[transform,border-color,color,background-color,box-shadow] duration-250 hover:-translate-y-0.5 hover:border-[var(--chat-c)] hover:bg-[var(--chat-c)] hover:text-white"
     >
       {channel.id === "whatsapp" ? (
         <MessageCircleIcon
           ref={ref}
-          size={17}
+          size={16}
           aria-hidden="true"
           className="inline-flex"
         />
       ) : channel.id === "teams" ? (
         <UsersIcon
           ref={ref}
-          size={17}
+          size={16}
           aria-hidden="true"
           className="inline-flex"
         />
       ) : (
         <LinkedinIcon
           ref={ref}
-          size={16}
+          size={15}
           aria-hidden="true"
           className="inline-flex"
         />
@@ -57,20 +57,21 @@ function LiveChatChannelButton({ channel }: { channel: LiveChatChannel }) {
 }
 
 export function LiveChatWidget() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
     <aside
       aria-label="Live chat options"
-      className="fixed bottom-5 left-5 z-50 flex items-center gap-3 max-[640px]:bottom-3.5 max-[640px]:left-3.5"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-full border border-[var(--line)] bg-[color-mix(in_srgb,var(--card)_86%,transparent)] p-1.5 shadow-[0_14px_34px_-14px_rgba(13,16,48,0.28)] backdrop-blur-md max-[640px]:bottom-3 max-[640px]:left-3"
     >
-      {/* Borderless minimal Live Chat status label (clickable toggle on mobile) */}
       <button
         type="button"
-        onClick={() => setMobileOpen((prev) => !prev)}
-        aria-expanded={mobileOpen}
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
         aria-controls="live-chat-channels"
-        className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-[var(--bg)]/80 px-2.5 py-1.5 text-xs font-medium text-[var(--ink)] shadow-[0_8px_20px_-8px_rgba(13,16,48,0.14)] backdrop-blur-md transition-opacity hover:opacity-85 min-[641px]:cursor-default min-[641px]:hover:opacity-100"
+        className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] transition-opacity hover:opacity-85"
       >
         <span className="relative flex h-2 w-2" aria-hidden="true">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22c55e] opacity-75 motion-reduce:hidden" />
@@ -79,13 +80,12 @@ export function LiveChatWidget() {
         <span className="whitespace-nowrap">Live chat</span>
       </button>
 
-      {/* Clean circular Lucide icon buttons */}
       <div
         id="live-chat-channels"
-        className={`flex items-center gap-2 transition-[opacity,transform] duration-300 ${
-          mobileOpen
-            ? "max-[640px]:pointer-events-auto max-[640px]:translate-x-0 max-[640px]:opacity-100"
-            : "max-[640px]:pointer-events-none max-[640px]:-translate-x-2 max-[640px]:opacity-0"
+        className={`flex items-center gap-1.5 overflow-hidden transition-[max-width,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          open
+            ? "max-w-[160px] translate-x-0 opacity-100 pr-0.5"
+            : "pointer-events-none max-w-0 -translate-x-2 opacity-0"
         }`}
       >
         {LIVE_CHAT_CHANNELS.map((channel) => (

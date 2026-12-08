@@ -17,6 +17,18 @@ const REST_POSES = [
   { rot: 5, y: 16 },
 ] as const;
 
+const ODOMETER_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as const;
+
+const ACHIEVEMENT_SPLIT_INDEX = ACHIEVEMENT_STATEMENT.indexOf(". ");
+const ACHIEVEMENT_LEAD =
+  ACHIEVEMENT_SPLIT_INDEX >= 0
+    ? ACHIEVEMENT_STATEMENT.slice(0, ACHIEVEMENT_SPLIT_INDEX + 1)
+    : ACHIEVEMENT_STATEMENT;
+const ACHIEVEMENT_SUB =
+  ACHIEVEMENT_SPLIT_INDEX >= 0
+    ? ACHIEVEMENT_STATEMENT.slice(ACHIEVEMENT_SPLIT_INDEX + 2)
+    : "";
+
 interface CardTheme {
   surface: string;
   indexText: string;
@@ -24,6 +36,7 @@ interface CardTheme {
   dotColor?: string;
   numberText: string;
   suffixColor: string;
+  divider: string;
   titleText: string;
   detailText: string;
 }
@@ -36,6 +49,7 @@ const CARD_THEMES: CardTheme[] = [
     dotColor: "#6f7cff",
     numberText: "text-white",
     suffixColor: "#6f7cff",
+    divider: "border-white/[0.12]",
     titleText: "text-white",
     detailText: "text-[#9aa0c8]",
   },
@@ -46,6 +60,7 @@ const CARD_THEMES: CardTheme[] = [
     dotColor: "#ffffff",
     numberText: "text-white",
     suffixColor: "#dbe0ff",
+    divider: "border-white/20",
     titleText: "text-white",
     detailText: "text-white/80",
   },
@@ -55,6 +70,7 @@ const CARD_THEMES: CardTheme[] = [
     pill: "border-[var(--line)] bg-[var(--bg)]/70 text-[var(--mute)]",
     numberText: "text-[var(--ink)]",
     suffixColor: "#0a8f7a",
+    divider: "border-[var(--line)]",
     titleText: "text-[var(--ink)]",
     detailText: "text-[var(--mute)]",
   },
@@ -64,6 +80,7 @@ const CARD_THEMES: CardTheme[] = [
     pill: "border-[var(--brand)]/20 bg-[var(--card)]/60 text-[var(--ink)]",
     numberText: "text-[var(--ink)]",
     suffixColor: "var(--brand)",
+    divider: "border-[var(--brand)]/20",
     titleText: "text-[var(--ink)]",
     detailText: "text-[var(--mute)]",
   },
@@ -222,23 +239,30 @@ export function AchievementsSection({
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         numberRefs.current.forEach((el, idx) => {
           if (!el || !stats[idx]) return;
-          const target = stats[idx].target;
-          const counter = { value: 0 };
+          const cols = el.querySelectorAll<HTMLElement>(".odometer-col");
+          if (cols.length === 0) return;
 
-          gsap.to(counter, {
-            value: target,
-            duration: 1.35,
-            delay: idx * 0.08,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 88%",
-              once: true,
-            },
-            onUpdate: () => {
-              el.textContent = String(Math.round(counter.value));
-            },
-          });
+          gsap.fromTo(
+            cols,
+            { yPercent: 0 },
+            {
+              yPercent: (_colIdx, targetEl) => {
+                const digit = Number((targetEl as HTMLElement).dataset.digit ?? 0);
+                const stopIndex = digit === 0 ? 10 : digit;
+                return -(stopIndex * 100) / ODOMETER_DIGITS.length;
+              },
+              duration: 1.35,
+              delay: idx * 0.08,
+              stagger: 0.06,
+              ease: "power3.out",
+              force3D: true,
+              scrollTrigger: {
+                trigger: el,
+                start: "top 88%",
+                once: true,
+              },
+            }
+          );
         });
       });
 
@@ -249,7 +273,13 @@ export function AchievementsSection({
         gsap.set(cards, { clearProps: "transform,opacity,zIndex" });
         numberRefs.current.forEach((el, idx) => {
           if (!el || !stats[idx]) return;
-          el.textContent = String(stats[idx].target);
+          const cols = el.querySelectorAll<HTMLElement>(".odometer-col");
+          cols.forEach((col) => {
+            const digit = Number(col.dataset.digit ?? 0);
+            gsap.set(col, {
+              yPercent: -(digit * 100) / ODOMETER_DIGITS.length,
+            });
+          });
         });
       });
     },
@@ -273,6 +303,7 @@ export function AchievementsSection({
 
   return (
     <section
+      id="achievements"
       ref={sectionRef}
       className={`section-pad ${className}`}
     >
@@ -291,7 +322,13 @@ export function AchievementsSection({
 
             <div>
               <p className="type-statement m-0">
-                {ACHIEVEMENT_STATEMENT}
+                <span className="text-[var(--ink)]">{ACHIEVEMENT_LEAD}</span>
+                {ACHIEVEMENT_SUB && (
+                  <>
+                    {" "}
+                    <span className="text-[var(--mute)]">{ACHIEVEMENT_SUB}</span>
+                  </>
+                )}
               </p>
 
               <div className="mt-7 flex flex-wrap gap-2.5">
@@ -313,11 +350,10 @@ export function AchievementsSection({
           onMouseLeave={() => {
             if (supportsHover()) animateDeck(null);
           }}
-          className={`${
-            showIntro
-              ? "mt-20 py-8 max-[900px]:mt-12"
-              : "mt-0 py-4"
-          } flex items-center justify-center max-[900px]:grid max-[900px]:grid-cols-2 max-[900px]:gap-4 max-[900px]:py-0 max-[540px]:grid-cols-1`}
+          className={`${showIntro
+            ? "mt-20 py-8 max-[900px]:mt-12"
+            : "mt-0 py-4"
+            } flex items-center justify-center max-[900px]:grid max-[900px]:grid-cols-2 max-[900px]:gap-4 max-[900px]:py-0 max-[540px]:grid-cols-1`}
         >
           {stats.map((stat, idx) => {
             const theme = CARD_THEMES[idx % CARD_THEMES.length];
@@ -333,6 +369,17 @@ export function AchievementsSection({
                 onMouseEnter={() => {
                   if (supportsHover()) animateDeck(idx);
                 }}
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty(
+                    "--mx",
+                    `${e.clientX - rect.left}px`
+                  );
+                  e.currentTarget.style.setProperty(
+                    "--my",
+                    `${e.clientY - rect.top}px`
+                  );
+                }}
                 onFocus={() => animateDeck(idx)}
                 onBlur={(e) => {
                   if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node | null)) {
@@ -344,7 +391,7 @@ export function AchievementsSection({
                     ? "0 36px 76px -22px rgba(13, 16, 48, 0.36)"
                     : "0 22px 48px -22px rgba(13, 16, 48, 0.22)",
                 }}
-                className={`theme-surface relative -ml-7 flex min-h-[296px] w-[268px] shrink-0 cursor-pointer flex-col justify-between overflow-hidden rounded-[26px] border p-7 transition-[box-shadow,border-color] duration-300 first:ml-0 focus-visible:outline-2 focus-visible:outline-[var(--brand)] max-[1140px]:-ml-8 max-[1140px]:min-h-[268px] max-[1140px]:w-[232px] max-[1140px]:p-6 max-[900px]:ml-0 max-[900px]:min-h-[230px] max-[900px]:w-full ${theme.surface}`}
+                className={`theme-surface ck-spotlight relative -ml-7 flex min-h-[296px] w-[268px] shrink-0 cursor-pointer flex-col justify-between overflow-hidden rounded-[26px] border p-7 transition-[box-shadow,border-color] duration-300 first:ml-0 focus-visible:outline-2 focus-visible:outline-[var(--brand)] max-[1140px]:-ml-8 max-[1140px]:min-h-[268px] max-[1140px]:w-[232px] max-[1140px]:p-6 max-[900px]:ml-0 max-[900px]:min-h-[230px] max-[900px]:w-full ${theme.surface}`}
               >
                 {/* Top Meta Row */}
                 <div className="flex items-center justify-between gap-2 text-xs">
@@ -365,32 +412,72 @@ export function AchievementsSection({
                   </span>
                 </div>
 
-                {/* Giant Metric */}
+                {/* Giant Odometer Metric */}
                 <div className="mt-8 max-[900px]:mt-5">
                   <b
-                    className={`font-display block text-[clamp(44px,4.4vw,66px)] font-extrabold leading-none tracking-[-0.05em] tabular-nums ${theme.numberText}`}
+                    aria-label={`${stat.target}${stat.suffix}`}
+                    className={`font-display flex items-start text-[clamp(44px,4.4vw,66px)] font-extrabold leading-none tracking-[-0.05em] tabular-nums ${theme.numberText}`}
                   >
-                    <i
+                    <span className="sr-only">
+                      {stat.target}
+                      {stat.suffix}
+                    </span>
+                    <span
                       ref={(el) => {
                         numberRefs.current[idx] = el;
                       }}
-                      className="not-italic"
+                      aria-hidden="true"
+                      className="inline-flex h-[1em] overflow-hidden leading-none"
                     >
-                      {stat.target}
-                    </i>
+                      {String(stat.target)
+                        .split("")
+                        .map((char, charIdx) => (
+                          <span
+                            key={`${stat.label}-d-${charIdx}`}
+                            className="relative inline-block h-[1em] w-[0.64em] overflow-hidden leading-none"
+                          >
+                            <span
+                              data-digit={char}
+                              className="odometer-col flex flex-col will-change-transform"
+                            >
+                              {ODOMETER_DIGITS.map((digit, slotIdx) => (
+                                <span
+                                  key={slotIdx}
+                                  className="flex h-[1em] items-center justify-center leading-none"
+                                >
+                                  {digit}
+                                </span>
+                              ))}
+                            </span>
+                          </span>
+                        ))}
+                    </span>
                     <sup
+                      aria-hidden="true"
                       style={{ color: theme.suffixColor }}
-                      className="ml-0.5 inline-block text-[0.48em]"
+                      className="ml-0.5 inline-block pt-[0.06em] text-[0.48em] leading-none"
                     >
                       {stat.suffix}
                     </sup>
                   </b>
+                </div>
 
-                  <h3
-                    className={`font-display mb-1.5 mt-4 text-[19px] font-semibold tracking-[-0.02em] ${theme.titleText}`}
-                  >
-                    {stat.label}
-                  </h3>
+                {/* Hairline Split Footer */}
+                <div className={`mt-5 border-t pt-4 ${theme.divider}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3
+                      className={`font-display m-0 mb-1 text-[19px] font-semibold tracking-[-0.02em] ${theme.titleText}`}
+                    >
+                      {stat.label}
+                    </h3>
+                    <span
+                      aria-hidden="true"
+                      style={{ color: theme.dotColor ?? stat.accent }}
+                      className="font-display mt-0.5 text-sm leading-none opacity-80"
+                    >
+                      ✳
+                    </span>
+                  </div>
                   <p className={`m-0 text-[13px] leading-snug ${theme.detailText}`}>
                     {stat.detail}
                   </p>

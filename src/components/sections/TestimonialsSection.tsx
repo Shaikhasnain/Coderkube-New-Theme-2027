@@ -1,21 +1,28 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  CheckIcon,
-  LayersIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
   PauseIcon,
   PlayIcon,
 } from "@animateicons/react/lucide";
+import { GLOBAL_CLIENTS } from "@/data/site";
 import { TESTIMONIALS, type TestimonialItem } from "@/data/testimonials";
 import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
 import { SectionTag } from "@/components/ui/SectionTag";
-import { gsap, prefersReducedMotion, supportsHover, useGSAP } from "@/lib/gsap";
+import { gsap, prefersReducedMotion } from "@/lib/gsap";
 
 interface TestimonialsSectionProps {
   testimonials?: TestimonialItem[];
+}
+
+const PARTNER_STRIP = GLOBAL_CLIENTS.slice(0, 8);
+
+function shortCompanyWordmark(item: TestimonialItem): string {
+  const firstWord = item.company.split(/[\s·&]+/)[0] ?? item.rating;
+  if (firstWord.toLowerCase() === "verified") return `★ ${item.rating}`;
+  return firstWord.toUpperCase();
 }
 
 export function TestimonialsSection({
@@ -24,486 +31,511 @@ export function TestimonialsSection({
   const items = testimonials;
   const count = items.length;
 
-  const [index, setIndex] = useState(0);
-  const [isStackHovered, setIsStackHovered] = useState(false);
-  const [isSectionPaused, setIsSectionPaused] = useState(false);
-  const [isPinnedExpanded, setIsPinnedExpanded] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const [isHoverPaused, setIsHoverPaused] = useState(false);
   const [isUserPaused, setIsUserPaused] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
-  const toastTrayRef = useRef<HTMLDivElement>(null);
-  const quoteRefs = useRef<(HTMLQuoteElement | null)[]>([]);
-  const prevIndexRef = useRef(0);
-  const directionRef = useRef<1 | -1>(1);
-  const hasMountedRef = useRef(false);
-  const baseId = useId();
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const activeIndex = count > 0 ? Math.min(index, count - 1) : 0;
-  const active = items[activeIndex];
-  const isFanned = isStackHovered || isPinnedExpanded;
-  const isAutoPaused = isSectionPaused || isUserPaused || isPinnedExpanded;
+  const targetXRef = useRef(0);
+  const currentXRef = useRef(0);
+  const maxPanRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
+  const isSlidingRef = useRef(false);
+  const gsapProxyRef = useRef({ x: 0 });
 
-  useEffect(() => {
-    if (!isFanned && toastTrayRef.current && toastTrayRef.current.scrollTop > 0) {
-      toastTrayRef.current.scrollTo({
-        top: 0,
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-      });
+  const dragStateRef = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    startTargetX: 0,
+    lastX: 0,
+    lastTime: 0,
+    velocityX: 0,
+    moved: 0,
+    lockedHorizontal: false,
+  });
+
+  const isAutoPaused = !isInView || isHoverPaused || isUserPaused || isDragging;
+
+  const stopMotion = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
     }
-  }, [isFanned]);
+    gsap.killTweensOf(gsapProxyRef.current);
+    isSlidingRef.current = false;
+  }, []);
 
-  useGSAP(
-    () => {
-      if (count === 0) return;
+  const applyTrackX = useCallback((x: number) => {
+    currentXRef.current = x;
+    gsapProxyRef.current.x = x;
+    const track = trackRef.current;
+    if (track) {
+      track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+    }
+  }, []);
 
-      if (!hasMountedRef.current) {
-        hasMountedRef.current = true;
-        quoteRefs.current.forEach((el, idx) => {
-          if (!el) return;
-          gsap.set(el, {
-            opacity: idx === 0 ? 1 : 0,
-            y: 0,
-          });
-        });
+  const measureBounds = useCallback(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return 0;
+
+    const maxPan = Math.max(0, track.scrollWidth - viewport.clientWidth);
+    maxPanRef.current = maxPan;
+    targetXRef.current = Math.max(-maxPan, Math.min(0, targetXRef.current));
+    return maxPan;
+  }, []);
+
+  const ensureDragRaf = useCallback(() => {
+    if (rafRef.current !== null) return;
+
+    const step = () => {
+      const target = targetXRef.current;
+      const current = currentXRef.current;
+      const diff = target - current;
+      const reduced = prefersReducedMotion();
+
+      if (reduced || Math.abs(diff) < 0.25) {
+        applyTrackX(target);
+        rafRef.current = null;
         return;
       }
 
-      const prev = prevIndexRef.current;
-      const dir = directionRef.current;
-      const reduced = prefersReducedMotion();
+      const ease = dragStateRef.current.active ? 0.36 : 0.14;
+      applyTrackX(current + diff * ease);
+      rafRef.current = requestAnimationFrame(step);
+    };
 
-      quoteRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        if (idx === activeIndex) {
-          gsap.fromTo(
-            el,
-            { opacity: 0, y: reduced ? 0 : dir * 14 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: reduced ? 0.01 : 0.45,
-              delay: reduced ? 0 : 0.05,
-              ease: "power3.out",
-              overwrite: "auto",
-            }
-          );
-        } else if (idx === prev && prev !== activeIndex) {
-          gsap.to(el, {
-            opacity: 0,
-            y: reduced ? 0 : -dir * 10,
-            duration: reduced ? 0.01 : 0.25,
-            ease: "power2.in",
-            overwrite: "auto",
-          });
-        } else {
-          gsap.set(el, { opacity: 0, y: 0 });
-        }
+    rafRef.current = requestAnimationFrame(step);
+  }, [applyTrackX]);
+
+  const panToCard = useCallback(
+    (idx: number) => {
+      const viewport = viewportRef.current;
+      const card = cardRefs.current[idx];
+      if (!viewport || !card) return;
+
+      const maxPan = measureBounds();
+      const clampedX = Math.max(-maxPan, Math.min(0, -card.offsetLeft));
+      targetXRef.current = clampedX;
+
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+
+      if (prefersReducedMotion()) {
+        gsap.killTweensOf(gsapProxyRef.current);
+        isSlidingRef.current = false;
+        applyTrackX(clampedX);
+        return;
+      }
+
+      const distance = Math.abs(clampedX - currentXRef.current);
+      if (distance < 0.5) {
+        applyTrackX(clampedX);
+        return;
+      }
+
+      const proxy = gsapProxyRef.current;
+      proxy.x = currentXRef.current;
+      gsap.killTweensOf(proxy);
+      isSlidingRef.current = true;
+
+      const duration = Math.min(0.9, Math.max(0.58, 0.52 + distance / 1800));
+      gsap.to(proxy, {
+        x: clampedX,
+        duration,
+        ease: "power3.inOut",
+        overwrite: "auto",
+        onUpdate: () => {
+          applyTrackX(proxy.x);
+        },
+        onComplete: () => {
+          isSlidingRef.current = false;
+          applyTrackX(clampedX);
+        },
       });
     },
-    { dependencies: [activeIndex, count], scope: sectionRef }
+    [applyTrackX, measureBounds]
   );
+
+  const selectCard = useCallback(
+    (nextIdx: number, shouldPan = true) => {
+      const wrapped = (nextIdx + count) % count;
+      setActiveIndex(wrapped);
+      if (shouldPan) panToCard(wrapped);
+    },
+    [count, panToCard]
+  );
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(Boolean(entry?.isIntersecting));
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(section);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    measureBounds();
+    const ro = new ResizeObserver(() => {
+      const maxPan = measureBounds();
+      if (currentXRef.current < -maxPan) {
+        applyTrackX(-maxPan);
+      }
+    });
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    if (trackRef.current) ro.observe(trackRef.current);
+
+    return () => {
+      ro.disconnect();
+      stopMotion();
+    };
+  }, [applyTrackX, measureBounds, stopMotion]);
 
   useEffect(() => {
     if (count <= 1 || prefersReducedMotion() || isAutoPaused) return;
     const timer = setInterval(() => {
       if (!document.hidden) {
-        setIndex((prev) => {
-          prevIndexRef.current = prev;
-          directionRef.current = 1;
-          return (prev + 1) % count;
+        setActiveIndex((prev) => {
+          const next = (prev + 1) % count;
+          panToCard(next);
+          return next;
         });
       }
-    }, 8000);
+    }, 6500);
     return () => clearInterval(timer);
-  }, [count, isAutoPaused]);
+  }, [count, isAutoPaused, panToCard]);
 
-  if (count === 0 || !active) return null;
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    stopMotion();
+    measureBounds();
+    targetXRef.current = currentXRef.current;
 
-  const selectIndex = (nextIdx: number, dir?: 1 | -1) => {
-    setIndex((prev) => {
-      const target = (nextIdx + count) % count;
-      if (target === prev) return prev;
-      prevIndexRef.current = prev;
-      directionRef.current = dir ?? (target > prev ? 1 : -1);
-      return target;
-    });
+    const now = performance.now();
+    dragStateRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTargetX: currentXRef.current,
+      lastX: e.clientX,
+      lastTime: now,
+      velocityX: 0,
+      moved: 0,
+      lockedHorizontal: false,
+    };
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent, idx: number) => {
-    let next = idx;
-    let dir: 1 | -1 = 1;
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
 
-    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-      e.preventDefault();
-      next = (idx + 1) % count;
-      dir = 1;
-    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      next = (idx - 1 + count) % count;
-      dir = -1;
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      next = 0;
-      dir = -1;
-    } else if (e.key === "End") {
-      e.preventDefault();
-      next = count - 1;
-      dir = 1;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+
+    if (!drag.lockedHorizontal) {
+      if (drag.moved < 5) return;
+      if (e.pointerType !== "mouse" && Math.abs(dy) > Math.abs(dx)) {
+        // Yield vertical finger scroll naturally to the page
+        drag.active = false;
+        return;
+      }
+      drag.lockedHorizontal = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setIsDragging(true);
+    }
+
+    const now = performance.now();
+    const dt = Math.max(1, now - drag.lastTime);
+    const instantVel = (e.clientX - drag.lastX) / dt;
+    drag.velocityX = drag.velocityX * 0.6 + instantVel * 0.4;
+    drag.lastX = e.clientX;
+    drag.lastTime = now;
+
+    const maxPan = maxPanRef.current;
+    const rawX = drag.startTargetX + dx;
+    // Soft rubber-band resistance only if dragged slightly past bounds, then clamps on release
+    if (rawX > 0) {
+      targetXRef.current = rawX * 0.25;
+    } else if (rawX < -maxPan) {
+      targetXRef.current = -maxPan + (rawX + maxPan) * 0.25;
     } else {
-      return;
+      targetXRef.current = rawX;
     }
 
-    selectIndex(next, dir);
-    if (isFanned && toastTrayRef.current && window.innerWidth > 960) {
-      toastTrayRef.current.scrollTo({
-        top: Math.max(0, next * 134 - 180),
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-      });
-    }
-    document.getElementById(`${baseId}-toast-${next}`)?.focus({ preventScroll: isFanned });
+    ensureDragRaf();
   };
+
+  const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
+
+    const wasLocked = drag.lockedHorizontal;
+    drag.active = false;
+    drag.lockedHorizontal = false;
+    setIsDragging(false);
+
+    if (wasLocked && e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    const maxPan = maxPanRef.current;
+    const throwDistance = prefersReducedMotion()
+      ? 0
+      : Math.max(-420, Math.min(420, drag.velocityX * 260));
+    targetXRef.current = Math.max(
+      -maxPan,
+      Math.min(0, targetXRef.current + throwDistance)
+    );
+    ensureDragRaf();
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    // Allow trackpad / Shift+wheel horizontal panning seamlessly without blocking vertical scroll
+    const delta =
+      Math.abs(e.deltaX) > Math.abs(e.deltaY)
+        ? e.deltaX
+        : e.shiftKey
+          ? e.deltaY
+          : 0;
+    if (!delta) return;
+
+    e.preventDefault();
+    gsap.killTweensOf(gsapProxyRef.current);
+    isSlidingRef.current = false;
+    const maxPan = measureBounds();
+    targetXRef.current = Math.max(
+      -maxPan,
+      Math.min(0, targetXRef.current - delta)
+    );
+    ensureDragRaf();
+  };
+
+  if (count === 0) return null;
 
   return (
     <section
+      id="testimonials"
       ref={sectionRef}
-      aria-label="Client testimonials"
-      className="pb-[var(--section-py)] pt-0"
+      aria-label="What our clients say"
+      className="section-panel-dark"
     >
-      <div className="wrap">
-        <div
-          onMouseEnter={() => setIsSectionPaused(true)}
-          onMouseLeave={() => setIsSectionPaused(false)}
-          onFocusCapture={() => setIsSectionPaused(true)}
-          onBlurCapture={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-              setIsSectionPaused(false);
-            }
-          }}
-          className={`testimonial-stage split-stage items-center ${
-            isAutoPaused ? "is-paused" : ""
-          }`}
-        >
-          {/* Left Column: Editorial Heading, Active Full Quote & Controls */}
-          <div className="flex flex-col justify-between">
-            <div>
-              <SectionTag label="What our clients say" className="mt-0" />
-              <AnimatedHeading className="type-section-title m-0 mt-4">
-                Verified words from our partners
-              </AnimatedHeading>
+      <div
+        aria-hidden="true"
+        className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-25"
+      />
 
-              {/* Locked-height full quote highlight synced with the active toast */}
-              <div
-                id={`${baseId}-spotlight`}
-                role="tabpanel"
-                aria-labelledby={`${baseId}-toast-${activeIndex}`}
-                style={{
-                  borderColor: active.colorStart,
-                }}
-                className="mt-8 border-l-2 pl-5 transition-[border-color] duration-300"
+      <div
+        onMouseEnter={() => setIsHoverPaused(true)}
+        onMouseLeave={() => setIsHoverPaused(false)}
+        className="relative z-10"
+      >
+        {/* Top Subtle Partner Logo Marquee Ribbon */}
+        <div className="logo-marquee-wrap edge-mask-8 mb-10 overflow-hidden border-y border-white/10 py-5 max-[640px]:mb-8">
+          <div className="logo-marquee-track flex w-max items-center gap-14 px-7">
+            {[...PARTNER_STRIP, ...PARTNER_STRIP].map((partner, idx) => (
+              <span
+                key={`strip-${partner.name}-${idx}`}
+                aria-hidden={idx >= PARTNER_STRIP.length ? "true" : undefined}
+                className="font-display whitespace-nowrap text-[14px] font-extrabold uppercase tracking-[0.14em] text-white/55 transition-colors duration-200 hover:text-white max-[640px]:text-[12px]"
               >
-                <div className="grid items-center">
-                  {items.map((item, idx) => {
-                    const isCurrent = idx === activeIndex;
-                    return (
-                      <blockquote
-                        key={`${item.author}-${idx}`}
-                        ref={(el) => {
-                          quoteRefs.current[idx] = el;
-                        }}
-                        aria-hidden={!isCurrent}
-                        className={`font-display col-start-1 row-start-1 m-0 text-[clamp(18px,1.75vw,23px)] font-medium leading-[1.45] tracking-[-0.015em] text-[var(--ink)] ${
-                          isCurrent
-                            ? "relative z-10"
-                            : "pointer-events-none select-none"
-                        }`}
-                      >
-                        &ldquo;{item.quote}&rdquo;
-                      </blockquote>
-                    );
-                  })}
-                </div>
+                {partner.name}
+              </span>
+            ))}
+          </div>
+        </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
-                  <strong className="font-display font-semibold text-[var(--ink)]">
-                    {active.author}
-                  </strong>
-                  <span aria-hidden="true" className="text-[var(--line)]">
-                    /
-                  </span>
-                  <span className="text-[var(--mute)]">
-                    {active.position}, {active.company}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Interactive Controls */}
-            {count > 1 && (
-              <div className="mt-9 flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => selectIndex(activeIndex - 1, -1)}
-                  aria-label="Previous testimonial"
-                  className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-[0_12px_26px_-10px_rgba(13,16,48,0.18)] transition-[transform,background-color,color,border-color,box-shadow] duration-250 hover:-translate-y-0.5 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white hover:shadow-[0_16px_32px_-8px_rgba(42,60,255,0.4)]"
-                >
-                  <ArrowUpIcon size={16} aria-hidden="true" className="inline-flex" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => selectIndex(activeIndex + 1, 1)}
-                  aria-label="Next testimonial"
-                  className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--ink)] shadow-[0_12px_26px_-10px_rgba(13,16,48,0.18)] transition-[transform,background-color,color,border-color,box-shadow] duration-250 hover:-translate-y-0.5 hover:border-[var(--brand)] hover:bg-[var(--brand)] hover:text-white hover:shadow-[0_16px_32px_-8px_rgba(42,60,255,0.4)]"
-                >
-                  <ArrowDownIcon size={16} aria-hidden="true" className="inline-flex" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsPinnedExpanded((prev) => !prev)}
-                  className={`hidden h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs font-medium shadow-[0_12px_26px_-10px_rgba(13,16,48,0.16)] transition-[transform,background-color,color,border-color,box-shadow] duration-250 hover:-translate-y-0.5 min-[961px]:inline-flex ${
-                    isPinnedExpanded
-                      ? "border-[var(--brand)] bg-[var(--soft)] text-[var(--ink)]"
-                      : "border-[var(--line)] bg-[var(--card)] text-[var(--mute)] hover:border-[var(--brand)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  <LayersIcon size={14} aria-hidden="true" className="inline-flex" />
-                  <span>{isPinnedExpanded ? "Collapse stack" : "Fan out stack"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsUserPaused((prev) => !prev)}
-                  aria-label={
-                    isUserPaused
-                      ? "Play testimonial rotation"
-                      : "Pause testimonial rotation"
-                  }
-                  className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--card)] text-[var(--mute)] shadow-[0_12px_26px_-10px_rgba(13,16,48,0.16)] transition-[transform,border-color,color,box-shadow] duration-250 hover:-translate-y-0.5 hover:border-[var(--brand)] hover:text-[var(--ink)]"
-                >
-                  {isUserPaused ? (
-                    <PlayIcon size={14} aria-hidden="true" className="inline-flex" />
-                  ) : (
-                    <PauseIcon size={14} aria-hidden="true" className="inline-flex" />
-                  )}
-                </button>
-
-                <span className="ml-1 text-xs font-medium tabular-nums text-[var(--mute)]">
-                  {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                  {String(count).padStart(2, "0")}
-                </span>
-              </div>
-            )}
+        {/* Section Editorial Header & Slider Controls */}
+        <div className="wrap mb-8 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <SectionTag
+              label="What our clients say"
+              className="mt-0 text-[#9aa0c8]"
+            />
+            <AnimatedHeading className="type-section-title m-0 mt-2.5 text-white">
+              Verified words from our partners.
+            </AnimatedHeading>
           </div>
 
-          {/* Right Column: Layered Toast Notification Stack (scrollable tray when fanned out) */}
-          <div className="relative">
-            <div
-              ref={toastTrayRef}
-              data-lenis-prevent
-              onMouseEnter={() => {
-                if (supportsHover()) setIsStackHovered(true);
-              }}
-              onMouseLeave={() => {
-                if (supportsHover()) setIsStackHovered(false);
-              }}
-              className={`toast-tray-scroll h-[540px] max-[960px]:h-auto ${
-                isFanned
-                  ? "min-[961px]:overflow-y-auto min-[961px]:overscroll-contain min-[961px]:pr-2"
-                  : "min-[961px]:overflow-hidden"
-              }`}
-            >
-              <div
-                role="tablist"
-                aria-label="Layered client testimonials"
-                aria-orientation="vertical"
-                style={
-                  isFanned
-                    ? { minHeight: `${Math.max(540, count * 134 - 8)}px` }
-                    : undefined
-                }
-                className="relative h-full max-[960px]:flex max-[960px]:h-auto max-[960px]:flex-col max-[960px]:gap-3.5"
+          {count > 1 && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="mr-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 font-display text-xs font-semibold tabular-nums text-[#9aa0c8]">
+                <strong className="mr-1 text-white">
+                  {String(activeIndex + 1).padStart(2, "0")}
+                </strong>
+                / {String(count).padStart(2, "0")}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => selectCard(activeIndex - 1)}
+                aria-label="Previous testimonial"
+                className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-white/14 bg-white/[0.05] text-white transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#6f7cff] hover:bg-[#2a3cff]"
               >
-                {items.map((item, idx) => {
-                  const slot = (idx - activeIndex + count) % count;
-                  const isFront = slot === 0;
-                  const isVisibleLayer = slot < 4;
-                  const isActiveHighlighted = isFanned ? idx === activeIndex : isFront;
+                <ArrowLeftIcon size={15} aria-hidden="true" className="inline-flex" />
+              </button>
 
-                  // Desktop stacked vs fanned-out transforms via CSS custom properties
-                  const ty = isFanned
-                    ? idx * 134
-                    : isVisibleLayer
-                      ? 114 + slot * 24
-                      : 186;
-                  const ts = isFanned
-                    ? 1
-                    : isVisibleLayer
-                      ? Math.max(0.86, 1 - slot * 0.042)
-                      : 0.83;
-                  const to = isFanned || isVisibleLayer ? 1 : 0;
-                  const tz = isFanned
-                    ? idx === activeIndex
-                      ? 40
-                      : 20 + idx
-                    : isVisibleLayer
-                      ? 40 - slot * 10
-                      : 1;
+              <button
+                type="button"
+                onClick={() => selectCard(activeIndex + 1)}
+                aria-label="Next testimonial"
+                className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-white/14 bg-white/[0.05] text-white transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#6f7cff] hover:bg-[#2a3cff]"
+              >
+                <ArrowRightIcon size={15} aria-hidden="true" className="inline-flex" />
+              </button>
 
-                  // Subtle surface tint on rear stacked cards for crisp card-on-card separation
-                  const stackedTint =
-                    !isFanned && slot > 0
-                      ? `color-mix(in srgb, var(--soft) ${Math.min(55, slot * 18)}%, var(--card))`
-                      : "var(--card)";
+              <button
+                type="button"
+                onClick={() => setIsUserPaused((prev) => !prev)}
+                aria-label={
+                  isUserPaused
+                    ? "Play testimonial rotation"
+                    : "Pause testimonial rotation"
+                }
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.05] px-3.5 text-xs font-semibold text-white transition-colors duration-200 hover:border-[#6f7cff] hover:bg-white/[0.1]"
+              >
+                {isUserPaused ? (
+                  <PlayIcon size={12} aria-hidden="true" className="inline-flex" />
+                ) : (
+                  <PauseIcon size={12} aria-hidden="true" className="inline-flex" />
+                )}
+                <span>{isUserPaused ? "Play" : "Pause"}</span>
+              </button>
+            </div>
+          )}
+        </div>
 
-                  return (
-                    <button
-                      key={`${item.author}-${idx}`}
-                      id={`${baseId}-toast-${idx}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={isFront}
-                      aria-controls={`${baseId}-spotlight`}
-                      tabIndex={isFront ? 0 : -1}
-                      onClick={() => selectIndex(idx)}
-                      onKeyDown={(e) => handleKeyDown(e, idx)}
-                      style={
-                        {
-                          "--ty": `${ty}px`,
-                          "--ts": ts,
-                          "--to": to,
-                          "--tz": tz,
-                          backgroundColor: stackedTint,
-                          borderColor: isActiveHighlighted
-                            ? `color-mix(in srgb, ${item.colorStart} 45%, var(--line))`
-                            : "var(--line)",
-                        } as React.CSSProperties
+        {/* Wrap-Aligned Slider: starts cleanly inside .wrap, extends smoothly past .wrap on drag/pan */}
+        <div className="wrap">
+          <div
+            ref={viewportRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={finishDrag}
+            onPointerCancel={finishDrag}
+            onWheel={handleWheel}
+            onFocusCapture={() => setIsHoverPaused(true)}
+            onBlurCapture={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setIsHoverPaused(false);
+              }
+            }}
+            style={{ touchAction: "pan-y" }}
+            className={`relative select-none overflow-visible py-2 ${
+              isDragging ? "cursor-grabbing" : "cursor-grab"
+            }`}
+          >
+            <div
+              ref={trackRef}
+              role="listbox"
+              aria-label="Client testimonials"
+              className="flex w-max gap-5 will-change-transform max-[640px]:gap-4"
+            >
+              {items.map((item, idx) => {
+                const isActive = idx === activeIndex;
+                const mark = shortCompanyWordmark(item);
+
+                return (
+                  <button
+                    key={`${item.author}-${idx}`}
+                    ref={(el) => {
+                      cardRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="option"
+                    aria-selected={isActive}
+                    onMouseEnter={() => {
+                      if (!dragStateRef.current.active && !isSlidingRef.current) {
+                        setActiveIndex(idx);
                       }
-                      className={`toast-stack-card theme-surface group flex min-h-[122px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] border px-6 py-4 text-left max-[960px]:relative ${
-                        !isFanned && !isVisibleLayer
-                          ? "min-[961px]:pointer-events-none"
-                          : ""
-                      } ${
-                        isActiveHighlighted
-                          ? "shadow-[0_26px_60px_-20px_rgba(13,16,48,0.2)]"
-                          : "shadow-[0_14px_32px_-18px_rgba(13,16,48,0.12)] hover:border-[var(--brand)]/45"
+                    }}
+                    onFocus={() => setActiveIndex(idx)}
+                    onClick={() => {
+                      if (dragStateRef.current.moved > 6) return;
+                      selectCard(idx);
+                    }}
+                    className={`group flex min-h-[296px] w-[356px] shrink-0 flex-col justify-between rounded-[22px] border p-7 text-left transition-[background-color,color,border-color,box-shadow] duration-300 max-[640px]:min-h-[268px] max-[640px]:w-[296px] max-[640px]:p-6 ${
+                      isDragging ? "cursor-grabbing" : "cursor-pointer"
+                    } ${
+                      isActive
+                        ? "border-transparent bg-white text-[#0d1030] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.72)]"
+                        : "border-white/10 bg-white/[0.05] text-[#e2e5ff] hover:border-white/22 hover:bg-white/[0.085]"
+                    }`}
+                  >
+                    {/* Quote Body */}
+                    <p
+                      className={`m-0 text-[15.5px] font-medium leading-[1.58] max-[640px]:text-[14.5px] ${
+                        isActive ? "text-[#141838]" : "text-[#d9ddf7]"
                       }`}
                     >
-                      {/* Subtle ambient corner glow on active/highlighted toast */}
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          background: `radial-gradient(circle at 96% 8%, color-mix(in srgb, ${item.colorStart} 14%, transparent), transparent 56%)`,
-                        }}
-                        className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
-                          isActiveHighlighted ? "opacity-100" : "opacity-0"
-                        }`}
-                      />
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
 
-                      {/* Inner toast content fades cleanly on rear stacked cards so edges stay razor crisp */}
-                      <div
-                        className={`relative z-10 flex w-full flex-col justify-between gap-3 transition-opacity duration-300 ${
-                          isFanned || isFront
-                            ? "opacity-100"
-                            : "opacity-20 max-[960px]:opacity-100"
-                        }`}
-                      >
-                        {/* Toast Header: Squircle Avatar, Name + Position · Company, Rating */}
-                        <div className="flex w-full items-center justify-between gap-3">
-                          <div className="flex min-w-0 items-center gap-3.5">
-                            <span
-                              aria-hidden="true"
-                              style={{
-                                background: `linear-gradient(135deg, ${item.colorStart}, ${item.colorEnd})`,
-                              }}
-                              className="font-display relative grid h-10 w-10 shrink-0 place-items-center rounded-[13px] text-sm font-extrabold text-white shadow-[0_6px_14px_-4px_rgba(13,16,48,0.28)]"
-                            >
-                              {item.initial}
-                              <span
-                                style={{ backgroundColor: item.colorStart }}
-                                className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full border-2 border-[var(--card)] text-white"
-                              >
-                                <CheckIcon size={9} aria-hidden="true" className="inline-flex" />
-                              </span>
-                            </span>
-
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <b className="font-display truncate text-[15.5px] font-bold leading-tight tracking-[-0.01em] text-[var(--ink)]">
-                                  {item.author}
-                                </b>
-                                <span
-                                  aria-hidden="true"
-                                  style={{ backgroundColor: item.colorStart }}
-                                  className={`h-1.5 w-1.5 shrink-0 rounded-full transition-opacity ${
-                                    isActiveHighlighted ? "opacity-100" : "opacity-0"
-                                  }`}
-                                />
-                              </div>
-                              <small className="mt-0.5 block truncate text-[12.5px] text-[var(--mute)]">
-                                <span className="font-medium text-[var(--ink)]/75">
-                                  {item.position}
-                                </span>
-                                <span aria-hidden="true" className="mx-1.5 opacity-45">
-                                  ·
-                                </span>
-                                <span>{item.company}</span>
-                              </small>
-                            </div>
-                          </div>
-
-                          <div className="flex shrink-0 flex-col items-end gap-0.5">
-                            <span
-                              aria-label={`${item.rating} out of 5 stars`}
-                              className="text-[11px] leading-none tracking-[1.5px] text-[#f5a623]"
-                            >
-                              ★★★★★
-                            </span>
-                            <span className="font-display text-[11px] font-semibold tabular-nums text-[var(--mute)]">
-                              {String(idx + 1).padStart(2, "0")} · {item.rating}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Toast Body: Clean accented quote excerpt */}
-                        <p
-                          style={{
-                            borderColor: isActiveHighlighted
-                              ? `color-mix(in srgb, ${item.colorStart} 55%, transparent)`
-                              : "var(--line)",
-                          }}
-                          className="m-0 line-clamp-2 border-l-2 pl-3 text-[14px] leading-[1.48] text-[var(--ink)]/85 transition-[border-color] duration-300"
-                        >
-                          &ldquo;{item.excerpt}&rdquo;
-                        </p>
-                      </div>
-
-                      {/* Auto-cycle progress bar along active toast bottom */}
-                      {isFront && count > 1 && (
+                    {/* Bottom Avatar, Author Meta & Bold Brand Wordmark */}
+                    <div className="mt-8 flex items-end justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-[var(--line)]/35"
+                          style={{
+                            background: `linear-gradient(135deg, ${item.colorStart}, ${item.colorEnd})`,
+                          }}
+                          className="font-display grid h-10 w-10 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white shadow-[0_6px_14px_-4px_rgba(13,16,48,0.35)]"
                         >
-                          <span
-                            key={`toast-progress-${activeIndex}-${isAutoPaused ? "paused" : "live"}`}
-                            style={{ backgroundColor: item.colorStart }}
-                            className={`testimonial-progress-fill is-active block h-full w-full ${
-                              isAutoPaused ? "" : "is-running"
-                            }`}
-                          />
+                          {item.initial}
                         </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
-            <p className="m-0 mt-2 text-center text-xs text-[var(--mute)] max-[960px]:hidden">
-              {count > 4
-                ? `Hover cards to fan out & scroll all ${count} · Click any toast to feature`
-                : "Hover cards to fan out · Click any toast to bring it forward"}
-            </p>
+                        <div className="min-w-0">
+                          <b
+                            className={`font-display block truncate text-[11px] font-extrabold uppercase tracking-[0.06em] ${
+                              isActive ? "text-[#0d1030]" : "text-white"
+                            }`}
+                          >
+                            {item.author}
+                          </b>
+                          <small
+                            className={`mt-0.5 block truncate text-[9.5px] font-semibold uppercase tracking-[0.06em] ${
+                              isActive ? "text-[#5b6080]" : "text-[#9aa0c8]"
+                            }`}
+                          >
+                            {item.position} · {item.company}
+                          </small>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`font-display shrink-0 text-[15px] font-extrabold tracking-[-0.04em] ${
+                          isActive ? "text-[#0d1030]" : "text-white/35"
+                        }`}
+                      >
+                        {mark}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
+
+          <p className="m-0 mt-5 text-xs font-medium text-[#8f96c2]">
+            Drag horizontally, use arrows, or hover any card to highlight
+          </p>
         </div>
       </div>
     </section>

@@ -5,7 +5,7 @@ import { HOW_WE_WORK_STEPS, type WorkflowStep } from "@/data/process";
 import { AnimatedHeading } from "@/components/ui/AnimatedHeading";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { SectionTag } from "@/components/ui/SectionTag";
-import { ScrollTrigger, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { scrollToPosition } from "@/lib/smoothScroll";
 
 interface HowWeWorkSectionProps {
@@ -32,6 +32,7 @@ export function HowWeWorkSection({
   const [activeIndex, setActiveIndex] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const railFillRef = useRef<HTMLSpanElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const activeStep = steps[activeIndex] ?? steps[0];
@@ -71,7 +72,28 @@ export function HowWeWorkSection({
         onRefresh: updateActiveFromScroll,
       });
 
+      const railEl = railFillRef.current;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (!railEl) return;
+        gsap.fromTo(
+          railEl,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: listEl,
+              start: "top 68%",
+              end: "bottom 55%",
+              scrub: true,
+            },
+          }
+        );
+      });
+
       return () => {
+        mm.revert();
         st.kill();
       };
     },
@@ -134,40 +156,74 @@ export function HowWeWorkSection({
 
             {/* Exact 1em-per-step vertical rolling counter (01 through 0N) */}
             {activeStep && (
-              <div
-                aria-live="polite"
-                aria-label={`Step ${activeStep.index} of ${String(steps.length).padStart(2, "0")}: ${activeStep.eyebrow}`}
-                style={{ color: activeStep.accent }}
-                className="font-display mt-9 flex select-none items-start text-[clamp(88px,10vw,148px)] font-extrabold leading-none tracking-[-0.06em] tabular-nums transition-colors duration-300 max-[980px]:mt-7"
-              >
-                <span className="inline-block h-[1em] leading-none">0</span>
-                <span className="relative inline-block h-[1em] min-w-[0.68em] overflow-hidden leading-none">
-                  <span
-                    style={{
-                      transform: `translate3d(0, -${activeIndex}em, 0)`,
-                    }}
-                    className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-                  >
-                    {steps.map((step, idx) => (
-                      <span
-                        key={step.id}
-                        className={`flex h-[1em] items-center leading-none transition-opacity duration-300 ${
-                          idx === activeIndex ? "opacity-100" : "opacity-30"
-                        }`}
-                      >
-                        {idx + 1}
-                      </span>
-                    ))}
+              <>
+                <div
+                  aria-live="polite"
+                  aria-label={`Step ${activeStep.index} of ${String(steps.length).padStart(2, "0")}: ${activeStep.eyebrow}`}
+                  style={{ color: activeStep.accent }}
+                  className="font-display mt-9 flex select-none items-start text-[clamp(88px,10vw,148px)] font-extrabold leading-none tracking-[-0.06em] tabular-nums transition-colors duration-300 max-[980px]:mt-7"
+                >
+                  <span className="inline-block h-[1em] leading-none">0</span>
+                  <span className="relative inline-block h-[1em] min-w-[0.68em] overflow-hidden leading-none">
+                    <span
+                      style={{
+                        transform: `translate3d(0, -${activeIndex}em, 0)`,
+                      }}
+                      className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                    >
+                      {steps.map((step, idx) => (
+                        <span
+                          key={step.id}
+                          className={`flex h-[1em] items-center leading-none transition-opacity duration-300 ${
+                            idx === activeIndex ? "opacity-100" : "opacity-30"
+                          }`}
+                        >
+                          {idx + 1}
+                        </span>
+                      ))}
+                    </span>
                   </span>
-                </span>
-              </div>
+                </div>
+
+                {/* Live Step Progress Indicator */}
+                <div className="mt-5 max-w-[300px]">
+                  <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.1em] text-[var(--mute)]">
+                    <span>{activeStep.eyebrow}</span>
+                    <span className="font-display tabular-nums text-[var(--ink)]">
+                      {activeStep.index} / {String(steps.length).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--line)]">
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: `${((activeIndex + 1) / steps.length) * 100}%`,
+                        backgroundColor: activeStep.accent,
+                      }}
+                      className="block h-full rounded-full transition-[width,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    />
+                  </div>
+                </div>
+              </>
             )}
           </div>
 
-          {/* Right Scrolling Stack of Sequential Step Cards */}
-          <div ref={listRef} className="flex flex-col gap-5">
+          {/* Right Scrolling Stack of Sequential Step Cards with Kinetic Timeline Rail */}
+          <div ref={listRef} className="relative flex flex-col gap-5 pl-9 max-[640px]:pl-7">
+            {/* Vertical Timeline Track + Scroll-Scrubbed Fill */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-10 left-[7px] top-10 w-[2px] overflow-hidden rounded-full bg-[var(--line)]"
+            >
+              <span
+                ref={railFillRef}
+                className="block h-full w-full origin-top bg-[var(--brand)] will-change-transform"
+              />
+            </div>
+
             {steps.map((step, idx) => {
               const isActive = idx === activeIndex;
+              const isReached = idx <= activeIndex;
 
               return (
                 <button
@@ -185,12 +241,31 @@ export function HowWeWorkSection({
                         }
                       : undefined
                   }
-                  className={`theme-surface w-full cursor-pointer rounded-[22px] border bg-[var(--card)] p-9 text-left transition-[border-color,box-shadow,opacity] duration-400 max-[860px]:rounded-[18px] max-[860px]:p-6 ${
+                  className={`theme-surface relative w-full cursor-pointer rounded-[22px] border bg-[var(--card)] p-9 text-left transition-[border-color,box-shadow,opacity] duration-400 max-[860px]:rounded-[18px] max-[860px]:p-6 ${
                     isActive
                       ? "opacity-100 shadow-[0_24px_60px_-30px_rgba(13,16,48,0.16)]"
                       : "border-[var(--line)] opacity-45 hover:border-[var(--mute)]/40 hover:opacity-85"
                   }`}
                 >
+                  {/* Milestone Node Dot */}
+                  <span
+                    aria-hidden="true"
+                    style={
+                      isReached
+                        ? {
+                            backgroundColor: step.accent,
+                            borderColor: step.accent,
+                          }
+                        : undefined
+                    }
+                    className={`absolute -left-[35px] top-10 h-3 w-3 rounded-full border-2 transition-[transform,background-color,border-color] duration-300 max-[640px]:-left-[27px] ${
+                      isActive
+                        ? "scale-125 shadow-[0_0_0_5px_color-mix(in_srgb,var(--brand)_18%,transparent)]"
+                        : isReached
+                          ? "scale-100"
+                          : "border-[var(--line)] bg-[var(--bg)]"
+                    }`}
+                  />
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mute)]">
                       {step.eyebrow}

@@ -13,13 +13,20 @@ export const TICKER_TEXT =
 
 export const NAV_LINKS: NavLink[] = [
   { label: "Company", href: "/about-us" },
-  { label: "Portfolio", href: "/#work" },
+  { label: "Portfolio", href: "/portfolio" },
   { label: "Case studies", href: "/#work" },
   { label: "Services", href: "/#services" },
   { label: "Blogs", href: "/#reviews" },
   { label: "Career", href: "/#faq" },
   { label: "Contact us", href: "/#contact" },
 ];
+
+export interface GlobalClientItem {
+  name: string;
+  sector: string;
+  outcome: string;
+  href?: string;
+}
 
 export const CLIENT_LOGOS = [
   "KonnectFully",
@@ -28,6 +35,82 @@ export const CLIENT_LOGOS = [
   "Fortress Learning",
   "Girl & Environment",
   "Lindelli",
+];
+
+export const GLOBAL_CLIENTS: GlobalClientItem[] = [
+  {
+    name: "KonnectFully",
+    sector: "B2B SaaS",
+    outcome: "5x faster onboarding",
+    href: "/portfolio",
+  },
+  {
+    name: "Diamond Emporium",
+    sector: "Luxury Retail",
+    outcome: "+44% showroom leads",
+    href: "/portfolio",
+  },
+  {
+    name: "Doran Estates",
+    sector: "Real Estate",
+    outcome: "94 PageSpeed score",
+    href: "/portfolio",
+  },
+  {
+    name: "Fortress Learning",
+    sector: "EdTech",
+    outcome: "+52% enrollment clicks",
+    href: "/portfolio",
+  },
+  {
+    name: "Lynk Mobility",
+    sector: "Mobility App",
+    outcome: "40% faster ride dispatch",
+    href: "/portfolio",
+  },
+  {
+    name: "Acai Amsterdam",
+    sector: "E-Commerce",
+    outcome: "+38% conversion lift",
+    href: "/portfolio",
+  },
+  {
+    name: "Heu Rewards",
+    sector: "Fintech Wallet",
+    outcome: "120K+ active wallets",
+    href: "/portfolio",
+  },
+  {
+    name: "PEEQ Leadership",
+    sector: "Coaching SaaS",
+    outcome: "86% cohort completion",
+    href: "/portfolio",
+  },
+  {
+    name: "Girl & Environment",
+    sector: "Non-Profit",
+    outcome: "Digital impact platform",
+  },
+  {
+    name: "Lindelli",
+    sector: "Brand & Web",
+    outcome: "Bespoke storefront UX",
+  },
+  {
+    name: "Centurion Firearms",
+    sector: "E-Commerce",
+    outcome: "5.0★ Clutch partner",
+  },
+  {
+    name: "MythWeb Designs",
+    sector: "Agency Pod",
+    outcome: "5.0★ long-term partner",
+  },
+  {
+    name: "Northstar Commerce",
+    sector: "Product Pod",
+    outcome: "Zero-surprise launches",
+  },
 ];
 
 export const OFFICE_ADDRESS = {
@@ -42,7 +125,7 @@ export const OFFICE_ADDRESS = {
 
 export const FOOTER_QUICK_LINKS: FooterLink[] = [
   { label: "About us", href: "/about-us" },
-  { label: "Portfolio", href: "/#work" },
+  { label: "Portfolio", href: "/portfolio" },
   { label: "Blogs", href: "/#reviews" },
   { label: "Career", href: "/#faq" },
   { label: "Contact us", href: "/#contact" },

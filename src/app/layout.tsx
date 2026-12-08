@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { LiveChatWidget } from "@/components/ui/LiveChatWidget";
 import { CookieConsent } from "@/components/ui/CookieConsent";
+import { ProjectInquiryModal } from "@/components/ui/ProjectInquiryModal";
 import { NavigationLoaderProvider } from "@/components/providers/NavigationLoaderProvider";
 import "./globals.css";
 
@@ -69,6 +70,7 @@ export default function RootLayout({
         <NavigationLoaderProvider>
           {children}
           <LiveChatWidget />
+          <ProjectInquiryModal />
           <CookieConsent />
         </NavigationLoaderProvider>
       </body>

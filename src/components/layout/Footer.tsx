@@ -12,6 +12,7 @@ import {
 } from "@/data/site";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { openProjectInquiryModal } from "@/components/ui/ProjectInquiryModal";
 import { OPEN_COOKIE_SETTINGS_EVENT } from "@/components/ui/CookieConsent";
 
 export function Footer() {
@@ -100,7 +101,9 @@ export function Footer() {
               Feel free to reach out if you want to collaborate with us, or
               simply have a chat.
             </p>
-            <MagneticButton href="#contact">Become a client</MagneticButton>
+            <MagneticButton onClick={() => openProjectInquiryModal()}>
+              Become a client
+            </MagneticButton>
           </div>
 
           <div>

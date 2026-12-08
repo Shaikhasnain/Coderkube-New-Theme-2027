@@ -123,6 +123,7 @@ export function MagneticButton({
       <Link
         ref={btnRef as React.RefObject<HTMLAnchorElement>}
         href={href}
+        onClick={onClick}
         {...triggerProps}
         className={baseStyles}
       >
